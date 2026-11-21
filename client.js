@@ -431,7 +431,7 @@ window.__ModuleLoader__.load({
       "settings.fieldDesc.askTimeout":
         "开启自动代答时，这个秒数同时约束代答模型和 ask_user_question 的等待：到点还没人作答，调用返回「仍待回答」，问题不会消失，你随时可以再答；填 -1 表示不限时一直等。",
       "settings.askTimeoutHint":
-        "与平台 ask_user_question 的口径一致：-1 或 1 到 2147483 之间的整数秒。超时后问题仍可回答。",
+        "与平台 ask_user_question 的口径一致：-1 或 1 到 2147483 之间的整数秒。超时后问题仍可回答。经 run_code 提问时受它自身执行预算（默认 120 秒）约束，前台等待最多约 110 秒便转为「仍待回答」，问题依旧不消失，你随时能答。",
       "settings.ask.guard":
         "涉及权限审批、凭据密钥、不可逆删除、付费与发布的提问，无论开关如何都只留给你，插件不会代答。",
       "settings.placeholder.inherit": "继承会话设置",
@@ -897,7 +897,7 @@ window.__ModuleLoader__.load({
       "settings.fieldDesc.askTimeout":
         "With auto answers on, this limit also bounds the ask_user_question foreground wait: if nobody answers in time the call returns a pending result and the batch stays answerable, so you can still reply later. -1 waits with no limit.",
       "settings.askTimeoutHint":
-        "The same scale ask_user_question uses: -1, or a whole number of seconds from 1 to 2147483. After a timeout the question is still answerable.",
+        "The same scale ask_user_question uses: -1, or a whole number of seconds from 1 to 2147483. After a timeout the question is still answerable. Asked through run_code, the foreground wait is bounded by that run's own execution budget (120 s by default) and returns pending after about 110 s at most; the question still never disappears.",
       "settings.ask.guard":
         "Questions about permission approvals, credentials and keys, irreversible deletion, payment and publishing always stay with you, whatever this switch says. The plugin will not answer them.",
       "settings.placeholder.inherit": "inherit from the session",
@@ -5793,6 +5793,19 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * The only value the wait-limit box may commit: -1 or a whole number of
+     * seconds in the schema's range. Everything else is draft text and never
+     * becomes 0 — 0 is not "no limit"; the schema rejects it on save.
+     */
+    function askTimeoutValue(text) {
+      const trimmed = typeof text === "string" ? text.trim() : "";
+      if (!/^-?\d+$/.test(trimmed)) return undefined;
+      const value = Number(trimmed);
+      if (!Number.isSafeInteger(value)) return undefined;
+      return value === -1 || (value >= 1 && value <= 2147483) ? value : undefined;
+    }
+
+    /**
      * The answering tab: whether a batch is answered at all, the instruction
      * the answering model reads, the route it runs on, and how long it may
      * take.
@@ -5827,6 +5840,8 @@ window.__ModuleLoader__.load({
         typeof draft.askTimeout === "number"
           ? draft.askTimeout
           : (fallback.askTimeout ?? 120);
+      // The wait-limit box keeps its own draft text: see askTimeoutValue.
+      const [timeoutText, setTimeoutText] = useState(null);
       const groups = Array.isArray(doc?.models?.groups)
         ? doc.models.groups
         : [];
@@ -6001,20 +6016,29 @@ window.__ModuleLoader__.load({
             { className: "dts-fieldDesc" },
             t("settings.fieldDesc.askTimeout"),
           ),
-          // -1 is a value, not an empty box: the field has to accept it, so it
-          // is a plain number input rather than anything that treats zero and
-          // negative alike. The schema holds the range; this only refuses to
-          // turn a blank box into Infinity.
+          // -1 is a value, not an empty box, and the minus sign has to survive
+          // between keystrokes: a controlled number input reports an
+          // incomplete "-" as empty, so the old commit kept resetting the box
+          // to 0 before the 1 could be typed. This is a numeric text field
+          // with draft state instead — only schema-valid values commit, the
+          // rest stays as typed until blur reverts it to the saved value.
           h("input", {
             className: "dts-input",
-            type: "number",
-            step: "1",
-            min: "-1",
-            max: "2147483",
+            type: "text",
+            inputMode: "numeric",
             disabled: !editable,
-            value: String(timeout),
-            onChange: (event) =>
-              onPatch({ askTimeout: Number(event.target.value) || 0 }),
+            value: timeoutText ?? String(timeout),
+            onChange: (event) => {
+              const text = event.target.value;
+              const value = askTimeoutValue(text);
+              if (value === undefined) {
+                setTimeoutText(text);
+                return;
+              }
+              setTimeoutText(null);
+              onPatch({ askTimeout: value });
+            },
+            onBlur: () => setTimeoutText(null),
           }),
           h("p", { className: "dts-fieldDesc" }, t("settings.askTimeoutHint")),
         ),

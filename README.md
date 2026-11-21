@@ -449,6 +449,14 @@ the question is projected as *continued*, a card stays in the conversation, and 
 reply into the same turn. This is why a timeout never makes the question disappear. With the switch off, or the
 limit set to `-1`, the shadow delegates to the platform's untimed wait and questions behave exactly as before.
 
+Asked through `run_code`, the tool call lives inside that run's own execution budget (120 s by default, nested
+waits included). When the budget expires the whole call fails, and a failed result discards the question along
+with it — the half-filled card is gone and the model can only ask again. A nested call therefore ends its
+foreground wait just before the budget would (about 110 s, or sooner when the limit is shorter) and returns
+pending exactly as above; even when the budget does win and the call is aborted, the recorded sub-call outcome
+is still pending rather than an error, the card stays answerable, and your reply arrives later as an
+`answer_to_pending_question` user message.
+
 **Never answered, whatever the switch says**: permission and approval prompts, plan reviews (any batch carrying
 an `intent`), credentials and keys, api keys and one-time codes, deletion and anything irreversible, payment and
 purchases, publishing and deployment. The check is a blunt keyword match over the question text and every option
