@@ -18,6 +18,7 @@
  */
 
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 
 import { count, hourKey } from "./lib/time.js";
@@ -125,6 +126,40 @@ export function apply(ctx, config) {
    * without the service behaves exactly as it did before the unit existed.
    */
   let syncProjection = () => {};
+  /** The live usage projection registration, replaced when rules change. */
+  let registration;
+
+  /**
+   * Release the current usage projection registration, if any.
+   *
+   * `register()` returns a callable thenable in current DSH: calling it
+   * releases synchronously (the documented legacy path), while the resolved
+   * handle exposes `dispose()` for the newer async path. Prefer `dispose()`
+   * when the resolved handle carries it; fall back to calling the thenable so
+   * older hosts and simple test doubles keep working.
+   */
+  const disposeProjection = () => {
+    const current = registration;
+    registration = undefined;
+    if (current === undefined || current === null) return;
+    if (typeof current.dispose === "function") {
+      Promise.resolve(current.dispose()).catch((error) => {
+        ctx.logger?.warn?.(
+          `dsh-token-panorama: could not dispose the usage projection: ${String(error)}`,
+        );
+      });
+      return;
+    }
+    if (typeof current === "function") {
+      try {
+        current();
+      } catch (error) {
+        ctx.logger?.warn?.(
+          `dsh-token-panorama: could not dispose the usage projection: ${String(error)}`,
+        );
+      }
+    }
+  };
 
   const index = new UsageIndex(ctx, rules);
   /**
@@ -183,9 +218,16 @@ export function apply(ctx, config) {
    * in, so a reader that sees a mismatch folds from the log instead of billing
    * one event into two clocks.
    */
+  /**
+   * Projection registrations are replaced when the billing rules change (the
+   * zone is captured by the unit), so the previous handle is disposed before
+   * the next registration. Since DSH 0.2.1-rc.2 `register` resolves (as a
+   * callable thenable) to a handle with `dispose()`; calling it still
+   * releases synchronously, but the handle has to be kept for the async
+   * disposal path so a slow rejection is observed instead of leaking.
+   */
   ctx.inject(["sessionProjections"], (inner) => {
     const projections = inner.sessionProjections;
-    let registration;
     // Zero the platform's 「会话统计」dialog when this session's context is
     // cleared. The two whole-log folds live in a read-only bundled package, so
     // their apply functions are wrapped in the live registry instead: the
@@ -199,11 +241,20 @@ export function apply(ctx, config) {
       // Without a schema the unit would checkpoint rows nobody can read back:
       // `viewCheckpoint` serves only units that carry a wire view.
       if (schema === undefined) return;
-      registration?.();
+      disposeProjection();
       try {
         registration = projections.register(
           usageProjection({ timeZone: rules.timeZone, hourKey, schema }),
         );
+        // The registry reports registration failures asynchronously through
+        // the returned thenable; attach a handler so a refused unit is logged
+        // and never surfaces as an unhandled rejection, and so the plugin
+        // keeps serving the panel from its own cache.
+        Promise.resolve(registration).catch((error) => {
+          ctx.logger?.warn?.(
+            `dsh-token-panorama: could not register the usage projection: ${String(error)}`,
+          );
+        });
       } catch (error) {
         // A registry that refuses the unit — another copy already claimed the
         // key at a different state version, say — must not stop the plugin: the
@@ -218,8 +269,7 @@ export function apply(ctx, config) {
     inner.effect(
       () => () => {
         undoStatsReset();
-        registration?.();
-        registration = undefined;
+        disposeProjection();
         syncProjection = () => {};
       },
       "dsh-token-panorama: usage projection",
@@ -255,8 +305,30 @@ export function apply(ctx, config) {
     if (changed) reprice();
     return changed;
   };
-  const fence = (req) =>
-    ctx.connection.requestRejection({ headers: req.headers }) === undefined;
+  /**
+   * Whether a request may reach the token route.
+   *
+   * Since DSH 0.3 the WebServer admits every named route before dispatch and
+   * hands the handler the admitted Peer; Connection's `requestRejection` and
+   * the old BrowserAuth helpers are gone. A live Peer with the owner
+   * principal is the whole gate now. Older hosts (and test doubles) pass no
+   * Peer at all, so they still go through the legacy source check when it
+   * exists.
+   * @param req - the incoming request.
+   * @param peer - the admitted Peer, when the host supplies one.
+   * @returns true when the request is allowed.
+   */
+  const fence = (req, peer) => {
+    if (peer !== undefined) {
+      if (peer?.signal?.aborted) return false;
+      const kind = peer?.principal?.kind;
+      return kind === undefined || kind === "owner";
+    }
+    const connection = ctx.connection;
+    if (typeof connection?.requestRejection === "function")
+      return connection.requestRejection({ headers: req.headers }) === undefined;
+    return true;
+  };
 
   /**
    * The config backup ring: the last few values this row held.
@@ -849,6 +921,12 @@ export function apply(ctx, config) {
     provider: config?.optimizerProvider ?? "",
     model: config?.optimizerModel ?? "",
     useContext: config?.optimizerUseContext === true,
+    // Seconds the model may take, or -1 for no limit. Read per call for the
+    // same reason as the rest of this block: the modal's last save must be the
+    // value the next click runs on.
+    timeout: Number.isInteger(config?.optimizerTimeout)
+      ? config.optimizerTimeout
+      : 120,
   });
 
   /**
@@ -898,25 +976,35 @@ export function apply(ctx, config) {
    * @param op - `clear` or `compact`.
    * @param agent - the agent whose session is being rewritten.
    * @param sourceCommandId - the command that asked, when there was one.
-   * @returns the report shown to the user.
+   * @returns `{ ok, text }` — the report line, plus whether anything actually
+   *   changed. The caller needs both: a slash command only uses the text, while
+   *   the budget route has to tell the automation whether a compaction landed.
+   *   Returning a bare string here is what made that route answer an empty
+   *   `{ compacted: undefined, result: undefined }`.
    */
   const runContextOp = async (op, agent, sourceCommandId) => {
     const input = { ...compactOptions(), sourceCommandId };
     if (op === "clear") {
       const result = await clearContext(ctx, agent, input);
-      if (result === null) return t("report.clearEmpty");
-      return t("report.clearDone")
-        .replace("{items}", String(result.items))
-        .replace("{before}", String(result.beforeTokens))
-        .replace("{after}", String(result.afterTokens));
+      if (result === null) return { ok: false, text: t("report.clearEmpty") };
+      return {
+        ok: true,
+        text: t("report.clearDone")
+          .replace("{items}", String(result.items))
+          .replace("{before}", String(result.beforeTokens))
+          .replace("{after}", String(result.afterTokens)),
+      };
     }
     const result = await compactContext(ctx, agent, input);
-    if (result === null) return t("report.compactEmpty");
-    return t("report.compactDone")
-      .replace("{items}", String(result.items))
-      .replace("{before}", String(result.beforeTokens))
-      .replace("{after}", String(result.afterTokens))
-      .replace("{chars}", String(result.chars));
+    if (result === null) return { ok: false, text: t("report.compactEmpty") };
+    return {
+      ok: true,
+      text: t("report.compactDone")
+        .replace("{items}", String(result.items))
+        .replace("{before}", String(result.beforeTokens))
+        .replace("{after}", String(result.afterTokens))
+        .replace("{chars}", String(result.chars)),
+    };
   };
 
   /**
@@ -1107,14 +1195,14 @@ export function apply(ctx, config) {
   // because it is optional and this plugin imports no platform package.
   const compactHandler = async (invocation) => {
     try {
-      return {
-        kind: "success",
-        text: await runContextOp(
-          "compact",
-          invocation.agent,
-          invocation.commandId,
-        ),
-      };
+      const outcome = await runContextOp(
+        "compact",
+        invocation.agent,
+        invocation.commandId,
+      );
+      // "Nothing to compact" is a report, not a failure: the command succeeded
+      // in running; there was simply no history for it to replace.
+      return { kind: "success", text: outcome.text };
     } catch (error) {
       return {
         kind: "error",
@@ -1131,14 +1219,14 @@ export function apply(ctx, config) {
       // A command answers with a CommandResult, not a bare string: the
       // platform's own registry rejects anything without a `kind`.
       try {
-        return {
-          kind: "success",
-          text: await runContextOp(
-            "clear",
-            invocation.agent,
-            invocation.commandId,
-          ),
-        };
+        const outcome = await runContextOp(
+          "clear",
+          invocation.agent,
+          invocation.commandId,
+        );
+        // Same rule as the compaction command: an empty session is reported,
+        // not raised.
+        return { kind: "success", text: outcome.text };
       } catch (error) {
         return {
           kind: "error",
@@ -1182,8 +1270,12 @@ export function apply(ctx, config) {
       ctx.webServer.register({
         kind: "prefix",
         path: ROUTE,
-        handler: async (req, res) => {
-          if (!fence(req)) {
+        // Every route is admitted by the WebServer before dispatch. Tokens
+        // come from a signed-in owner page, so the route keeps requiring a
+        // live owner Peer (the 0.3 default) and checks it again defensively.
+        auth: "required",
+        handler: async (req, res, peer) => {
+          if (!fence(req, peer)) {
             writeJson(res, 403, {
               ok: false,
               error: { code: "forbidden", message: t("api.forbidden") },
@@ -1223,7 +1315,10 @@ export function apply(ctx, config) {
               // The model list is joined in here rather than in the Client
               // because only the Host can resolve a context window, and the
               // picker and the fill bar have to agree on the same numbers.
-              value.models = await modelCatalog();
+              // It travels as its own field: `value.models` is the price
+              // sheet the settings form edits and saves back, so overwriting
+              // it with the catalog made every save fail schema validation.
+              value.catalog = await modelCatalog();
               writeJson(res, 200, { ok: true, value });
               return;
             }
@@ -1519,6 +1614,16 @@ export function apply(ctx, config) {
                 ...opts,
                 ...inherited,
                 text: body.text,
+                // The request must be able to end on its own. Without this the
+                // optimizer had no ceiling: a model that accepted the request
+                // and never answered left the promise pending forever, and the
+                // Client — which takes its input block *before* the await and
+                // lifts it afterwards — never ran either path, so the composer
+                // stayed disabled until the page was reloaded. -1 keeps the old
+                // behaviour for anyone who asks for it.
+                ...(opts.timeout > 0
+                  ? { signal: AbortSignal.timeout(opts.timeout * 1000) }
+                  : {}),
               });
               writeJson(res, 200, { ok: true, value: { text } });
               return;

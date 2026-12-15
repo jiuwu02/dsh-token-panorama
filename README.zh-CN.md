@@ -69,7 +69,7 @@
 
 ## 环境要求
 
-- DSH `>= 0.2.1-rc.3`（在 `dsh.engines.dsh` 中声明）。
+- DSH `>= 0.3.0-rc.1`（在 `dsh.engines.dsh` 中声明）。插件已适配 0.3.0 的路由准入、投影注册 / sessionData、投影缓存与 JSONL 产物列表接口。
 - 使用 Web UI 的 profile；插件注册到 `sidebar.panellist` 与 `main` 两个插槽。
 
 ## 安装

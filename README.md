@@ -88,7 +88,7 @@ third-party dependency is required.
 
 ## Requirements
 
-- DSH `>= 0.2.1-rc.3` (declared as `dsh.engines.dsh`).
+- DSH `>= 0.3.0-rc.1` (declared as `dsh.engines.dsh`). The plugin adapts to the 0.3.0 route admission, projection registry/sessionData, projection cache and JSONL artifact APIs.
 - A profile whose client runs the Web UI; the bundle registers into `sidebar.panellist` and `main`.
 
 ## Install

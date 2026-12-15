@@ -185,6 +185,18 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /**
+     * Last-resort deadline for one optimize request, in milliseconds.
+     *
+     * The Host owns the real timeout (`optimizerTimeout`, 120 s by default) and
+     * its error is the one the user should normally see. This exists because
+     * the composer block is taken before the request and lifted after it: if
+     * the Host never answers — a dropped frame, a suspended tab, a Host that
+     * died mid-call — the block would outlive the click. Two and a half minutes
+     * sits just above the Host default, so a healthy Host still wins the race.
+     */
+    const OPTIMIZE_CLIENT_TIMEOUT_MS = 150_000;
+
     /** Route hint for one optimize call; null lets the Host inherit its own. */
     function optimizerRoute(sessions, sessionId) {
       loadModelHint();
@@ -658,6 +670,7 @@ window.__ModuleLoader__.load({
       "optimize.blocking": "提示词优化中…",
       "optimize.revert": "回退",
       "optimize.revert.hint": "恢复到这次优化前的输入",
+      "optimize.timedOut": "优化超时，已释放输入框，可重试",
       "context.clear.disabledRunning": "对话流运行中，无法清空",
       "context.disabledTask": "另一任务进行中，稍后再试",
       "error.routeUnavailable": "用量接口不可用",
@@ -1125,6 +1138,7 @@ window.__ModuleLoader__.load({
       "optimize.blocking": "Optimizing the prompt…",
       "optimize.revert": "Revert",
       "optimize.revert.hint": "Restore the input from before this optimization",
+      "optimize.timedOut": "Optimization timed out; the composer is released, you can retry",
       "context.clear.disabledRunning": "The conversation is running; clearing is unavailable",
       "context.disabledTask": "Another task is running; try again shortly",
       "error.routeUnavailable": "token-stats route unavailable",
@@ -5632,8 +5646,8 @@ window.__ModuleLoader__.load({
         typeof draft.optimizerUseContext === "boolean"
           ? draft.optimizerUseContext
           : (fallback.optimizerUseContext ?? false);
-      const groups = Array.isArray(doc?.models?.groups)
-        ? doc.models.groups
+      const groups = Array.isArray(doc?.catalog?.groups)
+        ? doc.catalog.groups
         : [];
       const providerOptions = useMemo(() => {
         const rows = groups.map((group) => ({
@@ -5842,8 +5856,8 @@ window.__ModuleLoader__.load({
           : (fallback.askTimeout ?? 120);
       // The wait-limit box keeps its own draft text: see askTimeoutValue.
       const [timeoutText, setTimeoutText] = useState(null);
-      const groups = Array.isArray(doc?.models?.groups)
-        ? doc.models.groups
+      const groups = Array.isArray(doc?.catalog?.groups)
+        ? doc.catalog.groups
         : [];
       const providerOptions = useMemo(() => {
         const rows = groups.map((group) => ({
@@ -6089,11 +6103,11 @@ window.__ModuleLoader__.load({
       /**
        * The catalog the Host reported, flattened to picker options.
        *
-       * `doc.models` is the Host's own resolution, so every row here is a
+       * `doc.catalog` is the Host's own resolution, so every row here is a
        * model that adapter actually answers for; a provider whose listing
        * failed is simply absent instead of being offered and then rejected.
        */
-      const catalog = doc?.models;
+      const catalog = doc?.catalog;
       const groups = Array.isArray(catalog?.groups) ? catalog.groups : [];
       const providerOptions = useMemo(() => {
         const rows = groups.map((group) => ({
@@ -8990,7 +9004,26 @@ window.__ModuleLoader__.load({
         let failure = null;
         try {
           const route = optimizerRoute(sessions, sessionId);
-          const result = await api.optimizePrompt(sessionId, original, route);
+          // The Host bounds its own model call (optimizerTimeout), but this
+          // client half must not depend on the Host answering at all: a
+          // dropped frame, a suspended tab or a Host that never writes the
+          // response would leave this promise pending, and the composer block
+          // taken above is only lifted after it settles. The client deadline is
+          // deliberately longer than the Host's default so the Host's own, more
+          // specific error normally wins; this is the last line of defence, not
+          // the timeout policy.
+          const timeoutMs = OPTIMIZE_CLIENT_TIMEOUT_MS;
+          const result = await Promise.race([
+            api.optimizePrompt(sessionId, original, route),
+            new Promise((_, reject) => {
+              const timer = setTimeout(
+                () => reject(new Error(tr("optimize.timedOut"))),
+                timeoutMs,
+              );
+              // A pending timer must never hold a test process open.
+              if (typeof timer?.unref === "function") timer.unref();
+            }),
+          ]);
           text = typeof result?.text === "string" ? result.text : "";
         } catch (err) {
           failure = err instanceof Error ? err.message : String(err);
