@@ -481,9 +481,12 @@ window.__ModuleLoader__.load({
       "stat.tokens": "tokens",
       "heat.title": "使用热力图",
       "heat.hint":
-        "颜色越深表示当日 token 消耗越高；此卡固定显示全部历史，不受上方时间范围影响。",
-      "heat.week": "周",
-      "heat.month": "月",
+        "颜色越深表示当日 token 消耗越高，每级 200M tokens；悬停年份用滚轮切换，此卡不受上方时间范围影响。",
+      "heat.year": "年份",
+      "heat.months": "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月",
+      "heat.levels": "0,0–200M,200M–400M,400M–600M,600M–800M,800M–1000M,1000M+",
+      "heat.level": "等级 {level}",
+      "heat.levelTokens": "Token 量",
       "heat.less": "少",
       "heat.tokens": "消耗",
       "heat.cost": "计费",
@@ -948,9 +951,12 @@ window.__ModuleLoader__.load({
       "stat.tokens": "tokens",
       "heat.title": "Usage heatmap",
       "heat.hint":
-        "Darker cells mean more tokens on that day. This card always spans the whole history and ignores the range above.",
-      "heat.week": "Week",
-      "heat.month": "Month",
+        "Darker cells mean more tokens on that day, in 200M-token steps. Hover the year and scroll to switch years; this card ignores the range above.",
+      "heat.year": "Year",
+      "heat.months": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+      "heat.levels": "0,0–200M,200M–400M,400M–600M,600M–800M,800M–1000M,1000M+",
+      "heat.level": "Level {level}",
+      "heat.levelTokens": "Tokens",
       "heat.less": "Less",
       "heat.tokens": "Used",
       "heat.cost": "Billed",
@@ -1221,8 +1227,11 @@ window.__ModuleLoader__.load({
       "trend.year": "年",
       "trend.hour": "時間",
       "heat.title": "使用量ヒートマップ",
-      "heat.week": "週",
-      "heat.month": "月",
+      "heat.year": "年",
+      "heat.months": "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月",
+      "heat.levels": "0,0–200M,200M–400M,400M–600M,600M–800M,800M–1000M,1000M+",
+      "heat.level": "レベル {level}",
+      "heat.levelTokens": "トークン量",
       "model.title": "モデル分布",
       "model.clear": "すべて表示",
       "session.title": "セッション使用量",
@@ -1376,11 +1385,6 @@ window.__ModuleLoader__.load({
         date.getDate(),
       );
       return addDays(midnight, -((midnight.getDay() + 6) % 7));
-    }
-
-    /** `YYYY-MM` for one date. */
-    function monthKey(date) {
-      return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`;
     }
 
     /**
@@ -2608,26 +2612,39 @@ window.__ModuleLoader__.load({
 .dts-cardTitle{margin:0;font-size:14px;font-weight:500;line-height:22px}
 .dts-cardHint{margin:4px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}
 .dts-legend{display:flex;align-items:center;gap:4px;color:var(--dsw-alias-label-secondary);font-size:11px}
-.dts-heatScroll{margin-top:14px;overflow-x:auto;padding-bottom:4px}
+.dts-legendWrap{position:relative;display:inline-flex}
+.dts-legendCell{cursor:help;flex:none}
+.dts-legendCell:hover,.dts-legendCell:focus-visible{outline:1px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dts-legendTip{min-width:0;max-width:none;transform:translateX(-50%);padding:8px 10px}
+.dts-legendSwatch{display:inline-block;flex:none;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+/* Horizontal year carousel: 132px of visible track (66px per year, so the
+   active year sits centred with half of each neighbour faded at the edges). */
+.dts-yearCarousel{position:relative;flex:none;box-sizing:border-box;width:134px;height:28px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);overflow:hidden;outline:none}
+.dts-yearCarousel:focus-visible{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary) 30%,transparent)}
+.dts-yearViewport{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 26%,#000 74%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 26%,#000 74%,transparent 100%)}
+.dts-yearTrack{display:flex;height:100%;transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.dts-yearItem{flex:none;width:66px;height:100%;padding:0;border:none;background:none;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums;opacity:.4;cursor:pointer;transition:opacity .2s,color .2s}
+.dts-yearItem:hover{opacity:.75}
+.dts-yearItem[data-active=true]{color:var(--dsw-alias-label-primary);font-weight:600;opacity:1;cursor:default}
+.dts-yearItem:focus-visible{outline:none;text-decoration:underline}
+.dts-heatScroll{margin-top:14px;overflow-x:auto;padding:16px 12px 4px 0}
 .dts-heat{display:flex;gap:4px}
-.dts-heatCol{display:grid;grid-auto-rows:13px;gap:3px}
-.dts-heatMonth{display:grid;gap:6px;margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
-.dts-month{padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}
-.dts-monthLabel{margin-bottom:6px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
-.dts-monthGrid{display:grid;gap:3px;grid-template-columns:repeat(7,1fr)}
-.dts-cell{border-radius:3px;background:var(--dsw-alias-bg-layer-2);transition:outline-color .1s}
+.dts-heatCol{position:relative;display:grid;grid-auto-rows:13px;gap:3px}
+.dts-heatMonthLabel{position:absolute;top:-15px;left:0;color:var(--dsw-alias-label-secondary);font-size:10px;line-height:14px;white-space:nowrap;pointer-events:none}
+.dts-cell{box-sizing:border-box;border-radius:3px;background:transparent;transition:outline-color .1s}
 .dts-cell[data-outside=false]{cursor:default;outline:1px solid transparent;outline-offset:1px}
 .dts-cell[data-outside=false]:hover{outline-color:var(--dsw-alias-brand-primary)}
-.dts-cell[data-level="1"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 16%,transparent)}
-.dts-cell[data-level="2"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 34%,transparent)}
-.dts-cell[data-level="3"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,transparent)}
-.dts-cell[data-level="4"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 76%,transparent)}
-.dts-cell[data-level="5"]{background:var(--dsw-alias-brand-primary)}
-/* Days outside the selected range stay blank: a faint fill would read as
-   "zero usage" when the day is simply not part of the range. */
-.dts-cell[data-outside=true]{background:transparent}
-.dts-cell[data-outside=muted]{opacity:.4}
-.dts-monthWeek{margin-bottom:3px;color:var(--dsw-alias-label-secondary);font-size:10px;line-height:14px;text-align:center}
+/* Level 0 is a real date with no usage: a bare outline, no fill. */
+.dts-cell[data-level="0"]{background:transparent;box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2)}
+.dts-cell[data-level="1"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 15%,transparent)}
+.dts-cell[data-level="2"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 30%,transparent)}
+.dts-cell[data-level="3"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 46%,transparent)}
+.dts-cell[data-level="4"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 62%,transparent)}
+.dts-cell[data-level="5"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 80%,transparent)}
+.dts-cell[data-level="6"]{background:var(--dsw-alias-brand-primary)}
+/* Slots in the partial weeks around a year stay blank: they are not dates of
+   the selected year at all, so even an outline would read as usage. */
+.dts-cell[data-outside=true]{background:transparent;box-shadow:none}
 .dts-chart{position:relative;margin-top:12px}
 .dts-chart svg{display:block;width:100%;overflow:visible}
 /* The hover card has a fixed width rather than a shrink-to-fit one: its left
@@ -2815,16 +2832,18 @@ window.__ModuleLoader__.load({
       return out;
     }
 
-    /** Five bucket levels over the range's peak. */
-    function levelOf(value, peak) {
+    /** Tokens covered by one heatmap colour band: 200M. */
+    const HEAT_STEP = 200e6;
+
+    /**
+     * Fixed seven-level scale: 0 is a date with no usage (outline only);
+     * 1–6 cover 0–200M, 200M–400M, … and 1000M+ respectively.
+     */
+    function levelOf(value) {
       if (value <= 0) return 0;
-      if (peak <= 0) return 1;
-      const ratio = value / peak;
-      if (ratio <= 0.1) return 1;
-      if (ratio <= 0.28) return 2;
-      if (ratio <= 0.52) return 3;
-      if (ratio <= 0.78) return 4;
-      return 5;
+      for (let level = 1; level < 6; level += 1)
+        if (value <= HEAT_STEP * level) return level;
+      return 6;
     }
 
     //#endregion
@@ -3420,22 +3439,102 @@ window.__ModuleLoader__.load({
       );
     }
 
-    /** Five-level legend. */
+    /** Fixed seven-level legend; hovering a swatch explains its token band. */
     function HeatLegend({ t }) {
-      const cells = [0, 1, 2, 3, 4, 5].map((level) =>
+      const wrapRef = useRef(null);
+      const tipRef = useRef(null);
+      const [tip, setTip] = useState(null);
+      const [shift, setShift] = useState(0);
+      const ranges = String(t("heat.levels")).split(",");
+      useLayoutEffect(() => {
+        const node = tipRef.current;
+        const wrap = wrapRef.current;
+        if (node === null || wrap === null) {
+          if (shift !== 0) setShift(0);
+          return;
+        }
+        const card = wrap.closest(".dts-card");
+        const area = card === null ? null : card.getBoundingClientRect();
+        const leftBound = area === null ? 8 : area.left;
+        const rightBound = area === null ? window.innerWidth - 8 : area.right;
+        const center = wrap.getBoundingClientRect().left + tip.left;
+        const half = node.offsetWidth / 2;
+        let delta = 0;
+        if (center + half > rightBound) delta = rightBound - (center + half);
+        if (center - half + delta < leftBound)
+          delta = leftBound - (center - half);
+        if (Math.round(delta) !== shift) setShift(Math.round(delta));
+      });
+      const show = (event, level) => {
+        const wrap = wrapRef.current;
+        if (wrap === null) return;
+        const box = wrap.getBoundingClientRect();
+        const cell = event.currentTarget.getBoundingClientRect();
+        setTip({
+          level,
+          left: Math.round(cell.left - box.left + cell.width / 2),
+          top: Math.round(cell.bottom - box.top + 6),
+        });
+      };
+      const cells = [0, 1, 2, 3, 4, 5, 6].map((level) =>
         h("span", {
           key: level,
-          className: "dts-cell",
+          className: "dts-cell dts-legendCell",
           "data-level": level,
+          tabIndex: 0,
+          role: "img",
+          "aria-label": `${t("heat.level").replace("{level}", String(level))}: ${ranges[level] ?? ""}`,
           style: { width: "11px", height: "11px" },
+          onMouseEnter: (event) => show(event, level),
+          onMouseLeave: () => setTip(null),
+          onFocus: (event) => show(event, level),
+          onBlur: () => setTip(null),
         }),
       );
       return h(
         "div",
-        { className: "dts-legend" },
-        h("span", null, t("heat.less")),
-        cells,
-        h("span", null, t("heat.more")),
+        { className: "dts-legendWrap", ref: wrapRef },
+        h(
+          "div",
+          { className: "dts-legend" },
+          h("span", null, t("heat.less")),
+          cells,
+          h("span", null, t("heat.more")),
+        ),
+        tip === null
+          ? null
+          : h(
+              "div",
+              {
+                className: "dts-tip dts-legendTip",
+                role: "tooltip",
+                ref: tipRef,
+                style: {
+                  left: tip.left,
+                  top: tip.top,
+                  transform: "translateX(calc(-50% + " + shift + "px))",
+                },
+              },
+              h(
+                "div",
+                { className: "dts-tipTitle" },
+                t("heat.level").replace("{level}", String(tip.level)),
+              ),
+              h(
+                "div",
+                { className: "dts-tipRow" },
+                h(
+                  "span",
+                  null,
+                  h("span", {
+                    className: "dts-cell dts-legendSwatch",
+                    "data-level": tip.level,
+                  }),
+                  t("heat.levelTokens"),
+                ),
+                h("strong", null, ranges[tip.level] ?? ""),
+              ),
+            ),
       );
     }
 
@@ -6904,11 +7003,10 @@ window.__ModuleLoader__.load({
     /**
      * The hover state a heatmap card keeps for its tip.
      *
-     * Placement is measured from the card rather than from the cell: the week
-     * grid scrolls horizontally and the month grid reflows, so cell-relative
-     * coordinates would drift or be clipped. The hook returns the measured
-     * anchor plus the handlers that feed it, which keeps both views on one
-     * implementation of "where does the tip go".
+     * Placement is measured from the card rather than from the cell: the year
+     * grid scrolls horizontally, so cell-relative coordinates would drift or
+     * be clipped. The hook returns the measured anchor plus the handlers that
+     * feed it, which keeps "where does the tip go" in one implementation.
      */
     function useCellTip() {
       const wrapRef = useRef(null);
@@ -6945,8 +7043,125 @@ window.__ModuleLoader__.load({
       return { wrapRef, tip, show, hide: () => setTip(null) };
     }
 
-    /** GitHub-style week columns over the range. */
-    function WeekHeatmap({ rows, byDay, peak, t, currency, onPickDay }) {
+    /**
+     * A horizontal year carousel for the heatmap.
+     *
+     * The active year sits centred and opaque; the neighbouring years sit
+     * half-visible behind the fading mask either side. Hovering the control
+     * hands the wheel to year selection (delta accumulated so a trackpad does
+     * not skip years), while clicks and Left/Right keys pick a year directly.
+     */
+    const YEAR_SLIDE_WIDTH = 66;
+
+    function YearCarousel({ years, value, onChange, t }) {
+      const ref = useRef(null);
+      const index = Math.max(0, years.indexOf(value));
+      const indexRef = useRef(index);
+      indexRef.current = index;
+      const yearsRef = useRef(years);
+      yearsRef.current = years;
+      const onChangeRef = useRef(onChange);
+      onChangeRef.current = onChange;
+      const move = useCallback((step) => {
+        const list = yearsRef.current;
+        const next = Math.min(
+          list.length - 1,
+          Math.max(0, indexRef.current + step),
+        );
+        if (next === indexRef.current) return;
+        indexRef.current = next;
+        onChangeRef.current(list[next]);
+      }, []);
+
+      useEffect(() => {
+        const node = ref.current;
+        if (node === null) return undefined;
+        let accumulated = 0;
+        let lastAt = 0;
+        const onWheel = (event) => {
+          const delta =
+            Math.abs(event.deltaY) >= Math.abs(event.deltaX)
+              ? event.deltaY
+              : event.deltaX;
+          const direction = Math.sign(delta);
+          if (direction === 0) return;
+          const list = yearsRef.current;
+          const candidate = indexRef.current + direction;
+          // At either end (or with a single year) the wheel belongs to the
+          // page; only when a year actually exists on that side does the
+          // carousel consume it.
+          if (candidate < 0 || candidate >= list.length) return;
+          event.preventDefault();
+          const now = Date.now();
+          if (now - lastAt > 180) accumulated = 0;
+          lastAt = now;
+          accumulated += delta;
+          const steps = Math.trunc(accumulated / 40);
+          if (steps === 0) return;
+          accumulated -= steps * 40;
+          move(direction);
+        };
+        node.addEventListener("wheel", onWheel, { passive: false });
+        return () => node.removeEventListener("wheel", onWheel);
+      }, [move]);
+
+      return h(
+        "div",
+        {
+          className: "dts-yearCarousel",
+          ref,
+          role: "listbox",
+          tabIndex: 0,
+          "aria-label": String(t("heat.year")),
+          onKeyDown: (event) => {
+            if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              move(-1);
+            } else if (event.key === "ArrowRight") {
+              event.preventDefault();
+              move(1);
+            }
+          },
+        },
+        h(
+          "div",
+          { className: "dts-yearViewport" },
+          h(
+            "div",
+            {
+              className: "dts-yearTrack",
+              style: {
+                transform:
+                  "translateX(" +
+                  (YEAR_SLIDE_WIDTH / 2 - YEAR_SLIDE_WIDTH * index) +
+                  "px)",
+              },
+            },
+            years.map((year, i) =>
+              h(
+                "button",
+                {
+                  key: year,
+                  type: "button",
+                  className: "dts-yearItem",
+                  role: "option",
+                  "aria-selected": i === index ? "true" : "false",
+                  "data-active": i === index ? "true" : "false",
+                  tabIndex: -1,
+                  onClick: () => {
+                    if (i !== index) onChange(year);
+                  },
+                },
+                String(year),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    /** One full calendar year in GitHub-style week columns. */
+    function YearHeatmap({ year, byDay, t, currency, onPickDay }) {
       const { wrapRef, tip, show, hide } = useCellTip();
       const weekdayKeys = [
         "heat.weekday.mon",
@@ -6957,44 +7172,73 @@ window.__ModuleLoader__.load({
         "heat.weekday.sat",
         "heat.weekday.sun",
       ];
-      if (rows.length === 0)
-        return h("div", { className: "dts-empty" }, t("heat.empty"));
-      const first = startOfWeek(parseDay(rows[0][0]));
-      const last = addDays(startOfWeek(parseDay(rows[rows.length - 1][0])), 6);
-      const weeks = Math.round(daysBetween(first, last) / 7) + 1;
+      const monthNames = String(t("heat.months")).split(",");
+      const first = startOfWeek(new Date(year, 0, 1));
+      const last = addDays(startOfWeek(new Date(year, 11, 31)), 6);
+      const weeks = Math.round((daysBetween(first, last) + 1) / 7);
       const columns = [];
       for (let index = 0; index < weeks; index += 1) {
         const cells = [];
+        let monthLabel = null;
         for (let weekday = 0; weekday < 7; weekday += 1) {
-          const key = dayKey(addDays(first, index * 7 + weekday));
+          const date = addDays(first, index * 7 + weekday);
+          const key = dayKey(date);
+          if (date.getFullYear() !== year) {
+            cells.push(
+              h("div", {
+                key,
+                className: "dts-cell",
+                "data-outside": "true",
+                style: { width: "13px", height: "13px" },
+              }),
+            );
+            continue;
+          }
+          if (date.getDate() === 1)
+            monthLabel =
+              monthNames[date.getMonth()] ?? String(date.getMonth() + 1);
           const row = byDay.get(key);
           const value = row === undefined ? 0 : row[5];
+          const tipRow =
+            row ?? [key, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+          const clickable = row !== undefined && onPickDay !== undefined;
           cells.push(
             h("div", {
               key,
               className: "dts-cell",
-              "data-level": levelOf(value, peak),
-              "data-outside": row === undefined ? "true" : "false",
+              "data-level": levelOf(value),
+              "data-outside": "false",
               style: { width: "13px", height: "13px" },
-              onMouseEnter:
-                row === undefined
-                  ? undefined
-                  : (event) => show(event, key, row),
+              onMouseEnter: (event) => show(event, key, tipRow),
               onMouseLeave: hide,
-              role: row === undefined ? undefined : "button",
-              tabIndex: row === undefined ? undefined : 0,
-              "aria-label": row === undefined ? undefined : key,
+              onFocus: (event) => show(event, key, tipRow),
+              onBlur: hide,
+              role: clickable ? "button" : undefined,
+              tabIndex: clickable ? 0 : -1,
+              "aria-label": key,
               title: row === undefined ? undefined : String(t("link.heatmap")),
-              onClick: row === undefined || onPickDay === undefined
-                ? undefined
-                : () => onPickDay(key),
-              onKeyDown: row === undefined || onPickDay === undefined
-                ? undefined
-                : (event) => { if (event.key === "Enter") onPickDay(key); },
+              onClick: clickable ? () => onPickDay(key) : undefined,
+              onKeyDown: clickable
+                ? (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      onPickDay(key);
+                    }
+                  }
+                : undefined,
             }),
           );
         }
-        columns.push(h("div", { key: index, className: "dts-heatCol" }, cells));
+        columns.push(
+          h(
+            "div",
+            { key: index, className: "dts-heatCol" },
+            monthLabel === null
+              ? null
+              : h("span", { className: "dts-heatMonthLabel" }, monthLabel),
+            cells,
+          ),
+        );
       }
       const gutter = h(
         "div",
@@ -7030,114 +7274,6 @@ window.__ModuleLoader__.load({
           { className: "dts-heatScroll" },
           h("div", { className: "dts-heat" }, gutter, columns),
         ),
-        tip === null
-          ? null
-          : h(HoverCard, {
-              title: tip.key,
-              left: tip.left,
-              top: tip.top,
-              bounds: tip.bounds,
-              rows: [
-                { label: t("heat.tokens"), value: formatInt(tip.row[5]) },
-                { label: t("heat.cost"), value: cost(tip.row[7], currency) },
-              ],
-            }),
-      );
-    }
-
-    /** One mini calendar per month in the range. */
-    function MonthHeatmap({ rows, byDay, peak, t, currency, onPickDay }) {
-      const { wrapRef, tip, show, hide } = useCellTip();
-      if (rows.length === 0)
-        return h("div", { className: "dts-empty" }, t("heat.empty"));
-      const months = [];
-      for (
-        let cursor = new Date(
-          parseDay(rows[0][0]).getFullYear(),
-          parseDay(rows[0][0]).getMonth(),
-          1,
-        );
-        monthKey(cursor) <= monthKey(parseDay(rows[rows.length - 1][0]));
-        cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1)
-      ) {
-        months.push(new Date(cursor));
-      }
-      const grid = h(
-        "div",
-        { className: "dts-heatMonth" },
-        months.map((month) => {
-          const lead = (month.getDay() + 6) % 7;
-          const length = new Date(
-            month.getFullYear(),
-            month.getMonth() + 1,
-            0,
-          ).getDate();
-          const cells = [];
-          for (let index = 0; index < lead; index += 1) {
-            cells.push(
-              h("div", {
-                key: `lead-${index}`,
-                className: "dts-cell",
-                "data-outside": "true",
-                style: { height: "15px" },
-              }),
-            );
-          }
-          for (let day = 1; day <= length; day += 1) {
-            const key = dayKey(
-              new Date(month.getFullYear(), month.getMonth(), day),
-            );
-            const row = byDay.get(key);
-            const value = row === undefined ? 0 : row[5];
-            cells.push(
-              h("div", {
-                key,
-                className: "dts-cell",
-                "data-level": levelOf(value, peak),
-                "data-outside": row === undefined ? "muted" : "false",
-                style: { height: "15px" },
-                onMouseEnter:
-                  row === undefined
-                    ? undefined
-                    : (event) => show(event, key, row),
-                onMouseLeave: hide,
-                role: row === undefined ? undefined : "button",
-                tabIndex: row === undefined ? undefined : 0,
-                "aria-label": row === undefined ? undefined : key,
-                title: row === undefined ? undefined : String(t("link.heatmap")),
-                onClick: row === undefined || onPickDay === undefined
-                  ? undefined
-                  : () => onPickDay(key),
-                onKeyDown: row === undefined || onPickDay === undefined
-                  ? undefined
-                  : (event) => { if (event.key === "Enter") onPickDay(key); },
-              }),
-            );
-          }
-          return h(
-            "div",
-            { key: monthKey(month), className: "dts-month" },
-            h("div", { className: "dts-monthLabel" }, monthKey(month)),
-            h(
-              "div",
-              { className: "dts-monthGrid" },
-              ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((day) =>
-                h(
-                  "div",
-                  { key: `w-${day}`, className: "dts-monthWeek" },
-                  t(`heat.weekday.${day}`),
-                ),
-              ),
-            ),
-            h("div", { className: "dts-monthGrid" }, cells),
-          );
-        }),
-      );
-
-      return h(
-        "div",
-        { className: "dts-heatWrap", ref: wrapRef },
-        grid,
         tip === null
           ? null
           : h(HoverCard, {
@@ -7523,7 +7659,8 @@ window.__ModuleLoader__.load({
       // the span, exactly as applyPreset keeps it, and a single day folded by
       // date would be one point on the trend chart.
       const [grain, setGrain] = useState("hour");
-      const [heatMode, setHeatMode] = useState("week");
+      /** Picked heatmap year; null follows the latest year in the corpus. */
+      const [heatYear, setHeatYear] = useState(null);
       /**
        * The one range every card reads.
        *
@@ -7704,10 +7841,21 @@ window.__ModuleLoader__.load({
         () => new Map(heatRows.map((row) => [row[0], row])),
         [heatRows],
       );
-      const heatPeak = useMemo(
-        () => heatRows.reduce((max, row) => Math.max(max, row[5]), 0),
-        [heatRows],
-      );
+      /**
+       * Heatmap years start at 2026 and grow on the right whenever the corpus
+       * has data in a newer year.
+       */
+      const heatYears = useMemo(() => {
+        const lastYear =
+          bounds.to === "" ? 2026 : Math.max(2026, Number(bounds.to.slice(0, 4)));
+        const years = [];
+        for (let year = 2026; year <= lastYear; year += 1) years.push(year);
+        return years;
+      }, [bounds]);
+      const activeHeatYear =
+        heatYear !== null && heatYears.includes(heatYear)
+          ? heatYear
+          : heatYears[heatYears.length - 1];
       /** The series the trend card draws at its current grain. */
       const trendRows = useMemo(() => {
         if (grain === "hour")
@@ -8465,35 +8613,31 @@ window.__ModuleLoader__.load({
           ),
           h(
             "div",
-            { style: { display: "flex", alignItems: "center", gap: "12px" } },
+            {
+              style: {
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                gap: "12px",
+              },
+            },
             h(HeatLegend, { t }),
-            h(Segmented, {
-              options: [
-                { id: "week", label: t("heat.week") },
-                { id: "month", label: t("heat.month") },
-              ],
-              value: heatMode,
-              onChange: setHeatMode,
+            h(YearCarousel, {
+              years: heatYears,
+              value: activeHeatYear,
+              onChange: setHeatYear,
+              t,
             }),
           ),
         ),
-        heatMode === "week"
-          ? h(WeekHeatmap, {
-              rows: heatRows,
-              byDay: heatByDay,
-              peak: heatPeak,
-              t,
-              currency: billing.currency,
-              onPickDay: (day) => applyCustom(day, day),
-            })
-          : h(MonthHeatmap, {
-              rows: heatRows,
-              byDay: heatByDay,
-              peak: heatPeak,
-              t,
-              currency: billing.currency,
-              onPickDay: (day) => applyCustom(day, day),
-            }),
+        h(YearHeatmap, {
+          year: activeHeatYear,
+          byDay: heatByDay,
+          t,
+          currency: billing.currency,
+          onPickDay: (day) => applyCustom(day, day),
+        }),
       );
 
       const trendCard = h(

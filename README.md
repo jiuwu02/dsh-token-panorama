@@ -13,8 +13,9 @@ third-party dependency is required.
 - **Lifetime totals**: cumulative tokens, plus the input / output / cache-read / cache-write split and call count.
 - **Cache hit rate**: cache reads as a share of all input-side tokens, with absolute hit and miss counts.
 - **Cost estimate**: priced against DeepSeek's peak / off-peak bands, each band's amount shown separately.
-- **Calendar heatmap**: GitHub-style week columns or one mini calendar per month; switch with the `Week` /
-  `Month` control.
+- **Calendar heatmap**: GitHub-style full-year week columns with month labels and a horizontal year carousel
+  (hover it and scroll to switch years); levels step by 200M tokens, zero-usage days are outline-only, and
+  hovering the legend shows each band.
 - **Trend chart**: daily / weekly / monthly / yearly granularity, with a hover readout per point.
 - **Model breakdown**: tokens and calls per model, sorted by volume.
 - **Workspace breakdown**: grouped by the working directory each session header records, so you can see which
@@ -126,8 +127,8 @@ and show a download figure, instead of falling back to the GitHub Release tarbal
 
 1. Select **Token Panorama** in the sidebar.
 2. Choose a range from the filter bar, or type a `From` / `To` pair.
-3. Switch the heatmap between `Week` and `Month`, and the trend between `Hour` / `Day` / `Week` /
-   `Month` / `Year` (`Hour` appears only on a sub-day range).
+3. The heatmap shows a full calendar year; switch years with the horizontal carousel (hover it and scroll).
+   The trend switches between `Hour` / `Day` / `Week` / `Month` / `Year` (`Hour` appears only on a sub-day range).
 4. Hover any trend point for its exact numbers.
 5. The **Session usage** tree lists main sessions by default. Select the `▶` at the start of a row to open it,
    revealing every subagent session it owns. Select a column header (Session / Tokens / Calls / Created) to
