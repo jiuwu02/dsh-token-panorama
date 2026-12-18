@@ -96,7 +96,10 @@ window.__ModuleLoader__.load({
             : () => {},
         [sessionId],
       );
-      const getSnapshot = useCallback(() => optimizerStateFor(sessionId), [sessionId]);
+      const getSnapshot = useCallback(
+        () => optimizerStateFor(sessionId),
+        [sessionId],
+      );
       return useSyncExternalStore(subscribe, getSnapshot);
     }
 
@@ -136,7 +139,10 @@ window.__ModuleLoader__.load({
           typeof stored?.model === "string" &&
           stored.model !== ""
         )
-          lastObservedModel = { provider: stored.provider, model: stored.model };
+          lastObservedModel = {
+            provider: stored.provider,
+            model: stored.model,
+          };
       } catch {
         /* storage may be blocked; the in-memory hint still works */
       }
@@ -299,7 +305,8 @@ window.__ModuleLoader__.load({
       "menu.expandTurn": "展开本轮",
       "menu.collapsedHint": "本轮已折叠（{rows} 行）· 点击展开",
       "menu.multiSelect": "多选删除…",
-      "menu.multiHint": "多选删除：点击行选择或取消，然后点下方按钮；按 Esc 退出。",
+      "menu.multiHint":
+        "多选删除：点击行选择或取消，然后点下方按钮；按 Esc 退出。",
       "menu.multiCount": "已选 {n} 行",
       "menu.multiDelete": "删除选中",
       "menu.multiCancel": "退出多选",
@@ -556,7 +563,8 @@ window.__ModuleLoader__.load({
       "summary.stale": "正在后台刷新，先显示上一次的结果。",
       "stat.tool": "工具自耗",
       "stat.tool.hint": "{calls} 次调用（{estimated} 次为估算）",
-      "stat.tool.mix": "压缩 {compact} · 优化 {optimize} · 代答 {answer} · 清空 {clear} 次",
+      "stat.tool.mix":
+        "压缩 {compact} · 优化 {optimize} · 代答 {answer} · 清空 {clear} 次",
       "stat.compactROI": "压缩盈亏",
       "stat.compactROI.hint": "压缩花费 {cost}，省下 {saved} tokens",
       "stat.compactROI.none": "尚无压缩记录",
@@ -605,7 +613,8 @@ window.__ModuleLoader__.load({
       "link.focusWorkspace": "点击工作区可聚焦该项目",
       "poll.on": "每 {seconds} 秒自动刷新",
       "metric.title": "运行指标",
-      "metric.hint": "来自会话日志的速度、工具、错误与轮次统计；需重建缓存后才有数据。",
+      "metric.hint":
+        "来自会话日志的速度、工具、错误与轮次统计；需重建缓存后才有数据。",
       "metric.empty": "尚无运行指标，请点击「刷新并查看状态」重建缓存。",
       "metric.speed": "速度与延迟",
       "metric.ttft": "首 token 延迟",
@@ -628,8 +637,8 @@ window.__ModuleLoader__.load({
       "metric.shadowed": "压缩移除 tokens",
       "metric.pressure": "上下文压力",
       "metric.window": "窗口 {value} tokens",
-      "metric.pressureHint": "最近 {count} 次调用的输入侧占用；窗口来自 request/context。",
-
+      "metric.pressureHint":
+        "最近 {count} 次调用的输入侧占用；窗口来自 request/context。",
 
       "budget.title": "预算提醒",
       "budget.dailyTokens": "今日 token {used} 已超过预算 {limit}",
@@ -637,12 +646,14 @@ window.__ModuleLoader__.load({
       "budget.dailyCost": "今日费用 {used} 已超过预算 {limit}",
       "budget.weeklyCost": "本周费用 {used} 已超过预算 {limit}",
       "settings.presets.title": "价格预设",
-      "settings.presets.hint": "按官方价目填入常见模型，写入前照常校验；价格数据截至 {date}。",
+      "settings.presets.hint":
+        "按官方价目填入常见模型，写入前照常校验；价格数据截至 {date}。",
       "settings.presets.pick": "选择预设…",
       "settings.presets.apply": "套用",
       "settings.presets.applyAll": "套用全部",
       "settings.presets.applied": "已套用 {count} 个模型的价格。",
-      "settings.presets.currencyWarn": "该预设以 {currency} 计价，当前配置货币是 {current}；数字按预设原币填入，请自行换算。",
+      "settings.presets.currencyWarn":
+        "该预设以 {currency} 计价，当前配置货币是 {current}；数字按预设原币填入，请自行换算。",
       "settings.presets.source": "来源：{source}",
       "settings.restore": "恢复上一版",
       "settings.restore.hint": "把上一次保存的配置写回；当前配置同样会存入快照",
@@ -657,14 +668,18 @@ window.__ModuleLoader__.load({
       "settings.budget.dailyCost": "日费用预算",
       "settings.budget.weeklyCost": "周费用预算",
       "settings.automation.title": "自动化",
-      "settings.automation.hint": "预算超限后的动作、面板自动刷新间隔与默认报告周期。",
+      "settings.automation.hint":
+        "预算超限后的动作、面板自动刷新间隔与默认报告周期。",
       "settings.automation.budgetAction": "超限时自动压缩当前会话",
-      "settings.automation.budgetActionHint": "只压缩当前打开的会话；不会更换模型、不会产生费用、不会发布任何内容。",
+      "settings.automation.budgetActionHint":
+        "只压缩当前打开的会话；不会更换模型、不会产生费用、不会发布任何内容。",
       "settings.automation.webhook": "Webhook 地址",
-      "settings.automation.webhookHint": "预算超限时 POST 一个 JSON 通知；留空关闭。失败不影响压缩动作。",
+      "settings.automation.webhookHint":
+        "预算超限时 POST 一个 JSON 通知；留空关闭。失败不影响压缩动作。",
       "settings.automation.cooldown": "动作冷却（分钟）",
       "settings.automation.poll": "自动刷新间隔（秒）",
-      "settings.automation.pollHint": "0 表示关闭；平台 prefix 路由没有 SSE 通道，采用轮询。",
+      "settings.automation.pollHint":
+        "0 表示关闭；平台 prefix 路由没有 SSE 通道，采用轮询。",
       "settings.automation.reportPeriod": "默认报告周期",
       "settings.automation.day": "日",
       "settings.automation.week": "周",
@@ -735,10 +750,12 @@ window.__ModuleLoader__.load({
       "menu.delete": "Delete",
       "menu.compactThrough": "Compact to here",
       "menu.deleteReply": "Delete the whole reply it belongs to",
-      "menu.deleteSummary": "Delete this compaction summary (history stays compacted)",
+      "menu.deleteSummary":
+        "Delete this compaction summary (history stays compacted)",
       "menu.compactWorking": "Compacting…",
       "menu.deleteDone": "Deleted {items} entries (about {before} tokens).",
-      "menu.deleteEmpty": "This content is no longer in the context; nothing to delete.",
+      "menu.deleteEmpty":
+        "This content is no longer in the context; nothing to delete.",
       "menu.compactDone":
         "Compacted the {items} entries above this message into a summary ({before} → {after} tokens).",
       "menu.compactEmpty": "There is no history above this message to compact.",
@@ -908,7 +925,8 @@ window.__ModuleLoader__.load({
         "When on, a model's ask_user_question batch is answered by the answering model first, so you are not asked to click through each question; the wait limit also covers the tool call, and a timed-out question stays answerable. When off, answering never intervenes and every question reaches you as before.",
       "settings.fieldDesc.askPrompt":
         "The instruction the answering model reads, followed by this batch's questions and options. Say in it what may be answered and what must always stay with you.",
-      "settings.fieldDesc.askProvider": "Empty inherits the session's provider.",
+      "settings.fieldDesc.askProvider":
+        "Empty inherits the session's provider.",
       "settings.fieldDesc.askModel": "Empty inherits the session's model.",
       "settings.fieldDesc.askTimeout":
         "With auto answers on, this limit also bounds the ask_user_question foreground wait: if nobody answers in time the call returns a pending result and the batch stays answerable, so you can still reply later. -1 waits with no limit.",
@@ -1027,12 +1045,14 @@ window.__ModuleLoader__.load({
       "summary.stale": "Refreshing in the background; showing the last result.",
       "stat.tool": "Tool self-consumption",
       "stat.tool.hint": "{calls} calls ({estimated} estimated)",
-      "stat.tool.mix": "compact {compact} · optimize {optimize} · answered {answer} · clear {clear}×",
+      "stat.tool.mix":
+        "compact {compact} · optimize {optimize} · answered {answer} · clear {clear}×",
       "stat.compactROI": "Compaction ROI",
       "stat.compactROI.hint": "compaction cost {cost}, saved {saved} tokens",
       "stat.compactROI.none": "no compaction yet",
       "insight.title": "Efficiency & cost",
-      "insight.hint": "Cache hit rate, unit cost and period comparison for the selected range.",
+      "insight.hint":
+        "Cache hit rate, unit cost and period comparison for the selected range.",
       "insight.hitRate": "Cache hit rate",
       "insight.unitCost": "Unit cost",
       "insight.per1M": "per 1M tokens",
@@ -1076,8 +1096,10 @@ window.__ModuleLoader__.load({
       "link.focusWorkspace": "Click a workspace to focus that project",
       "poll.on": "auto-refresh every {seconds}s",
       "metric.title": "Runtime metrics",
-      "metric.hint": "Speed, tools, errors and turns folded from session logs; rebuild the cache to populate.",
-      "metric.empty": "No runtime metrics yet — use Refresh & check status to rebuild the cache.",
+      "metric.hint":
+        "Speed, tools, errors and turns folded from session logs; rebuild the cache to populate.",
+      "metric.empty":
+        "No runtime metrics yet — use Refresh & check status to rebuild the cache.",
       "metric.speed": "Speed & latency",
       "metric.ttft": "Time to first token",
       "metric.decode": "Decode time",
@@ -1099,43 +1121,54 @@ window.__ModuleLoader__.load({
       "metric.shadowed": "Tokens removed",
       "metric.pressure": "Context pressure",
       "metric.window": "window {value} tokens",
-      "metric.pressureHint": "Input-side tokens for the last {count} calls; window from request/context.",
-
+      "metric.pressureHint":
+        "Input-side tokens for the last {count} calls; window from request/context.",
 
       "budget.title": "Budget warning",
       "budget.dailyTokens": "today's tokens {used} exceed the budget {limit}",
-      "budget.weeklyTokens": "this week's tokens {used} exceed the budget {limit}",
+      "budget.weeklyTokens":
+        "this week's tokens {used} exceed the budget {limit}",
       "budget.dailyCost": "today's cost {used} exceeds the budget {limit}",
       "budget.weeklyCost": "this week's cost {used} exceeds the budget {limit}",
       "settings.presets.title": "Price presets",
-      "settings.presets.hint": "Official list prices for common models; validated like any edit. Data as of {date}.",
+      "settings.presets.hint":
+        "Official list prices for common models; validated like any edit. Data as of {date}.",
       "settings.presets.pick": "Choose a preset…",
       "settings.presets.apply": "Apply",
       "settings.presets.applyAll": "Apply all",
       "settings.presets.applied": "Applied prices for {count} models.",
-      "settings.presets.currencyWarn": "This preset is priced in {currency} while the config currency is {current}; the numbers are entered as published, convert them yourself.",
+      "settings.presets.currencyWarn":
+        "This preset is priced in {currency} while the config currency is {current}; the numbers are entered as published, convert them yourself.",
       "settings.presets.source": "source: {source}",
       "settings.restore": "Restore previous",
-      "settings.restore.hint": "Write the previous saved config back; the current one is snapshotted too",
+      "settings.restore.hint":
+        "Write the previous saved config back; the current one is snapshotted too",
       "settings.restored": "Previous configuration restored.",
       "settings.clearCache": "Clear parse cache",
-      "settings.clearCache.hint": "The panorama re-scans every session log on next open",
+      "settings.clearCache.hint":
+        "The panorama re-scans every session log on next open",
       "settings.cacheCleared": "Cache cleared.",
       "settings.budget.title": "Budget alerts",
-      "settings.budget.hint": "0 disables an alert; the panorama header warns once the value is reached.",
+      "settings.budget.hint":
+        "0 disables an alert; the panorama header warns once the value is reached.",
       "settings.budget.dailyTokens": "Daily token budget",
       "settings.budget.weeklyTokens": "Weekly token budget",
       "settings.budget.dailyCost": "Daily cost budget",
       "settings.budget.weeklyCost": "Weekly cost budget",
       "settings.automation.title": "Automation",
-      "settings.automation.hint": "What happens past a budget, the panel poll interval, and the default report period.",
-      "settings.automation.budgetAction": "Compact the open session when a budget is exceeded",
-      "settings.automation.budgetActionHint": "Compacts only the session currently open; it never switches models, spends money, or publishes anything.",
+      "settings.automation.hint":
+        "What happens past a budget, the panel poll interval, and the default report period.",
+      "settings.automation.budgetAction":
+        "Compact the open session when a budget is exceeded",
+      "settings.automation.budgetActionHint":
+        "Compacts only the session currently open; it never switches models, spends money, or publishes anything.",
       "settings.automation.webhook": "Webhook URL",
-      "settings.automation.webhookHint": "POSTs a JSON notification on a budget breach; empty disables it. A dead webhook never fails the action.",
+      "settings.automation.webhookHint":
+        "POSTs a JSON notification on a budget breach; empty disables it. A dead webhook never fails the action.",
       "settings.automation.cooldown": "Action cooldown (minutes)",
       "settings.automation.poll": "Auto-refresh interval (seconds)",
-      "settings.automation.pollHint": "0 disables it; the Host prefix route has no SSE channel, so refresh is a poll.",
+      "settings.automation.pollHint":
+        "0 disables it; the Host prefix route has no SSE channel, so refresh is a poll.",
       "settings.automation.reportPeriod": "Default report period",
       "settings.automation.day": "Day",
       "settings.automation.week": "Week",
@@ -1144,8 +1177,10 @@ window.__ModuleLoader__.load({
       "optimize.blocking": "Optimizing the prompt…",
       "optimize.revert": "Revert",
       "optimize.revert.hint": "Restore the input from before this optimization",
-      "optimize.timedOut": "Optimization timed out; the composer is released, you can retry",
-      "context.clear.disabledRunning": "The conversation is running; clearing is unavailable",
+      "optimize.timedOut":
+        "Optimization timed out; the composer is released, you can retry",
+      "context.clear.disabledRunning":
+        "The conversation is running; clearing is unavailable",
       "context.disabledTask": "Another task is running; try again shortly",
       "error.routeUnavailable": "token-stats route unavailable",
       "error.routeNonJson": "token-stats route returned a non-JSON response",
@@ -1154,7 +1189,6 @@ window.__ModuleLoader__.load({
       "state.error": "Could not read usage: {message}",
       "state.retry": "Retry",
     };
-
 
     /**
      * Japanese is a FALLBACK locale, not a full third translation.
@@ -1859,8 +1893,9 @@ window.__ModuleLoader__.load({
 
     /** The folded turn one row key currently stands for, or null. */
     function collapsedTurnOf(sessionId, nodeKey) {
-      for (const [turn, entry] of
-        collapsedTurnsBySession.get(sessionId)?.entries() ?? []) {
+      for (const [turn, entry] of collapsedTurnsBySession
+        .get(sessionId)
+        ?.entries() ?? []) {
         if (entry.keepKey === nodeKey) return turn;
       }
       return null;
@@ -2362,19 +2397,27 @@ window.__ModuleLoader__.load({
 .dts-menu{z-index:20;position:absolute;top:calc(100% + 4px);right:0;min-width:160px;padding:4px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-2);box-shadow:0 8px 24px rgb(0 0 0 / 18%)}
 .dts-menu button{display:block;width:100%;padding:7px 10px;border:none;border-radius:7px;background:none;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;text-align:left;cursor:pointer}
 .dts-menu button:hover{background:var(--dsw-alias-bg-layer-2)}
-.dts-modalBackdrop{z-index:60;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgb(0 0 0 / 45%)}
+.dts-modalBackdrop{z-index:60;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgb(0 0 0 / 52%)}
 .dts-page>.dts-modalBackdrop{width:auto;max-width:none;margin:0}
 /* The platform's own dialogs fill with bg-base, not bg-overlay: in dark mode
    bg-overlay resolves to #61666b, a mid grey that reads as "washed out" against
    the near-black page. bg-base is #151517/lighter-dark and matches the shell. */
-.dts-modal{z-index:61;display:flex;flex-direction:column;width:min(760px,100%);max-height:min(84vh,860px);border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-base);box-shadow:0 24px 64px rgb(0 0 0 / 32%)}
-.dts-modalHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px 12px;border-bottom:.5px solid var(--dsw-alias-border-l1)}
-.dts-modalTitle{margin:0;font-size:16px;font-weight:500;line-height:24px}
+.dts-modal{z-index:61;display:flex;flex-direction:column;width:min(1040px,100%);max-height:min(88vh,920px);border:1px solid var(--dsw-alias-border-l2);border-radius:16px;background:var(--dsw-alias-bg-base);box-shadow:0 20px 48px rgb(0 0 0 / 28%)}
+.dts-modalHead{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:20px 24px 16px;border-bottom:.5px solid var(--dsw-alias-border-l1)}
+.dts-modalHeadText{max-width:760px}
+.dts-modalTitle{margin:0;font-size:17px;font-weight:500;line-height:24px}
 .dts-modalHint{margin:4px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}
 .dts-modalClose{flex:none;width:28px;height:28px;border:none;border-radius:7px;background:none;color:var(--dsw-alias-label-secondary);font:inherit;font-size:16px;line-height:1;cursor:pointer}
 .dts-modalClose:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.dts-modalBody{flex:1;min-height:0;overflow-y:auto;padding:14px 20px}
-.dts-modalFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 16px;border-top:.5px solid var(--dsw-alias-border-l1)}
+.dts-modalBody{flex:1;min-height:0;overflow-y:auto;padding:20px 24px 24px;scrollbar-color:var(--dsw-alias-border-l2) transparent}
+.dts-modalBody::-webkit-scrollbar{width:10px}
+.dts-modalBody::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:8px;background:var(--dsw-alias-border-l2);background-clip:padding-box}
+.dts-modalFoot{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 24px 20px;border-top:.5px solid var(--dsw-alias-border-l1)}
+.dts-modalFoot .dts-modalNote{flex:1 1 180px;min-width:0}
+.dts-modalFoot .dts-actions{flex:0 1 auto;justify-content:flex-end;flex-wrap:wrap}
+.dts-modalFoot .dts-btn{height:34px}
+.dts-modalFoot .dts-btn[data-primary=true]{border-color:transparent;background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base)}
+.dts-modalFoot .dts-btn[data-primary=true]:hover{background:var(--dsw-alias-label-secondary)}
 .dts-modalNote{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}
 .dts-modalNote[data-tone=error]{color:var(--dsw-alias-state-error-primary)}
 .dts-modalNote[data-tone=ok]{color:var(--dsw-alias-state-success-primary)}
@@ -2382,7 +2425,7 @@ window.__ModuleLoader__.load({
 .dts-field{display:flex;flex-direction:column;gap:5px;padding:9px 0;border-bottom:.5px solid var(--dsw-alias-border-l1)}
 .dts-field:last-child{border-bottom:0}
 .dts-fieldHead{display:flex;align-items:baseline;gap:8px}
-.dts-fieldKey{color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px;font-family:var(--ds-font-family-code)}
+.dts-fieldKey{color:var(--dsw-alias-label-primary);font-size:13px;font-weight:500;line-height:20px}
 .dts-fieldValue{margin-left:auto;color:var(--dsw-alias-label-primary);font-size:12px;font-family:var(--ds-font-family-code)}
 .dts-fieldDesc{margin:0;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
 /* The context fill bar: the same measurement the automatic-compaction switch
@@ -2400,7 +2443,7 @@ window.__ModuleLoader__.load({
 .dts-range{flex:1;min-width:0;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
 .dts-range:disabled{cursor:default;opacity:.45}
 .dts-thresholdValue{flex:none;color:var(--dsw-alias-label-secondary);font-size:11px;font-family:var(--ds-font-family-code);white-space:nowrap}
-.dts-input{box-sizing:border-box;width:100%;min-height:30px;padding:4px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-family:var(--ds-font-family-code);line-height:18px;resize:vertical}
+.dts-input{box-sizing:border-box;width:100%;min-height:32px;padding:6px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-family:var(--ds-font-family-code);line-height:18px;resize:vertical}
 .dts-input:focus{outline:none;border-color:var(--dsw-alias-brand-primary)}
 .dts-input[data-invalid=true]{border-color:var(--dsw-alias-state-error-primary)}
 .dts-checkline{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dsw-alias-label-primary);cursor:pointer}
@@ -2409,7 +2452,7 @@ window.__ModuleLoader__.load({
 .dts-groupTitle{margin:0 0 2px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;text-transform:uppercase;letter-spacing:.04em}
 .dts-subfields{padding-left:12px;border-left:2px solid var(--dsw-alias-border-l1)}
 .dts-selectWrap{position:relative}
-.dts-select{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;min-height:32px;padding:5px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.dts-select{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;min-height:34px;padding:6px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;text-align:left;cursor:pointer}
 .dts-select:hover{border-color:var(--dsw-alias-border-l1)}
 .dts-select:focus-visible{outline:none;border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary) 30%,transparent)}
 .dts-selectValue{flex:none;font-family:var(--ds-font-family-code);font-size:12px}
@@ -2428,10 +2471,11 @@ window.__ModuleLoader__.load({
 .dts-popCode{flex:none;min-width:132px;font-family:var(--ds-font-family-code);font-size:11px}
 .dts-popLabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary);font-size:11px}
 .dts-popEmpty{padding:12px;color:var(--dsw-alias-label-secondary);font-size:12px;text-align:center}
-.dts-modalWide{width:min(980px,100%)}
+.dts-modalWide{width:min(1040px,100%)}
 .dts-modalHeadText{min-width:0}
-.dts-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:0 20px;border-bottom:.5px solid var(--dsw-alias-border-l1)}
-.dts-tab{padding:9px 12px;border:none;border-bottom:2px solid transparent;background:none;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;line-height:18px;cursor:pointer;transition:color .12s,border-color .12s}
+.dts-tabs{position:sticky;top:0;z-index:2;display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:4px;overflow-x:auto;padding:0 24px;border-bottom:.5px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);scrollbar-width:none}
+.dts-tabs::-webkit-scrollbar{display:none}
+.dts-tab{flex:none;min-height:44px;padding:11px 12px;border:none;border-bottom:2px solid transparent;background:none;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;line-height:18px;cursor:pointer;transition:color .14s,border-color .14s,background-color .14s}
 .dts-tab:hover{color:var(--dsw-alias-label-primary)}
 .dts-tab[aria-selected=true]{color:var(--dsw-alias-brand-primary);border-bottom-color:var(--dsw-alias-brand-primary)}
 .dts-tab:focus-visible{outline:none;box-shadow:0 0 0 2px var(--dsw-alias-brand-primary)}
@@ -2441,13 +2485,13 @@ window.__ModuleLoader__.load({
 .dts-sectionHead{margin-bottom:10px}
 .dts-sectionTitle{margin:0;font-size:14px;font-weight:500;line-height:22px}
 .dts-sectionHint{margin:4px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}
-.dts-table{display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;overflow:hidden}
+.dts-table{display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;overflow-x:auto;overflow-y:hidden;background:var(--dsw-alias-bg-layer-1)}
 /* Peak column sits before the action column so the delete button is pinned to
    the right edge of every row. */
-.dts-tr{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,.75fr)) minmax(112px,1.05fr) 34px;align-items:center;gap:8px;padding:7px 10px;border-bottom:.5px solid var(--dsw-alias-border-l1)}
+.dts-tr{display:grid;grid-template-columns:minmax(200px,1.8fr) repeat(4,minmax(78px,.75fr)) minmax(118px,1.05fr) 36px;align-items:center;gap:10px;min-width:920px;min-height:48px;padding:8px 12px;border-bottom:.5px solid var(--dsw-alias-border-l1)}
 .dts-tr:last-child{border-bottom:0}
-.dts-trHead{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
-.dts-tr:not(.dts-trHead):nth-child(even){background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 42%,transparent)}
+.dts-trHead{min-height:44px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
+.dts-tr:not(.dts-trHead):hover{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 5%,transparent)}
 .dts-td{min-width:0;font-size:12px}
 .dts-tdName{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .dts-tdPeak{display:flex;flex-direction:column;gap:4px}
@@ -2460,9 +2504,9 @@ window.__ModuleLoader__.load({
 .dts-tagLink{flex:none;padding:0;border:none;background:none;color:var(--dsw-alias-brand-primary);font:inherit;font-size:10px;line-height:16px;white-space:nowrap;cursor:pointer}
 .dts-tagLink:hover{text-decoration:underline}
 .dts-tagLink:disabled{opacity:.5;cursor:default;text-decoration:none}
-.dts-cellInput{box-sizing:border-box;width:100%;height:26px;padding:0 6px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;font-variant-numeric:tabular-nums}
+.dts-cellInput{box-sizing:border-box;width:100%;height:32px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;font-variant-numeric:tabular-nums}
 .dts-cellInput:focus{outline:none;border-color:var(--dsw-alias-brand-primary)}
-.dts-cellSelect{box-sizing:border-box;width:100%;height:24px;padding:0 4px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;cursor:pointer}
+.dts-cellSelect{box-sizing:border-box;width:100%;height:32px;padding:0 6px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;cursor:pointer}
 .dts-switch{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}
 .dts-switch input{accent-color:var(--dsw-alias-brand-primary);margin:0;cursor:pointer}
 .dts-iconBtn{width:24px;height:24px;border:none;border-radius:6px;background:none;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:1;cursor:pointer}
@@ -2501,8 +2545,8 @@ window.__ModuleLoader__.load({
 .dts-ctxBtn:hover:not(:disabled){filter:brightness(1.08)}
 .dts-ctxBtn:disabled{opacity:.55;cursor:default}
 .dts-ctxBtn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--dsw-alias-brand-primary)}
-.dts-ctxClear{background:#d97706}
-.dts-ctxCompact{background:#16a34a}
+.dts-ctxClear{background:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-bg-base)}
+.dts-ctxCompact{background:var(--dsw-alias-state-success-primary);color:var(--dsw-alias-bg-base)}
 /* The optimize button sits inline in the composer toolbar row (input.left
    slot): real flow layout, so it can never cover the draft text. Chip
    styling matches the platform toolbar buttons — bare icon+label that
@@ -2525,8 +2569,8 @@ window.__ModuleLoader__.load({
 .dts-optTip{position:absolute;bottom:calc(100% + 6px);right:0;width:max-content;max-width:280px;white-space:normal;padding:4px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);box-shadow:var(--dsw-elevation-soft);color:var(--dsw-alias-label-primary);font-size:11px;line-height:16px;text-align:left;pointer-events:none;opacity:0;transition:opacity .12s;z-index:20}
 .dts-optBtnWrap:hover .dts-optTip,.dts-optBtnWrap:focus-within .dts-optTip{opacity:1}
 /* The rewrite failure note renders beside the chip in the row, kept short. */
-.dts-optError{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d97706;font-size:11px;line-height:16px}
-@media (max-width:820px){.dts-tr{grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,.65fr)) 34px}.dts-tdPeak{display:none}}
+.dts-optError{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-state-warn-primary);font-size:11px;line-height:16px}
+@media (max-width:820px){.dts-modalBackdrop{padding:0}.dts-modal{width:100%;max-height:100dvh;border-radius:0;border-left:0;border-right:0}.dts-modalHead{padding:16px}.dts-tabs{padding:0 16px}.dts-modalBody{padding:16px}.dts-modalFoot{padding:12px 16px 16px}.dts-modalFoot .dts-modalNote{flex-basis:100%}.dts-modalFoot .dts-actions{width:100%}.dts-modalFoot .dts-actions .dts-btn{flex:1 1 auto;min-height:40px}.dts-tr{grid-template-columns:minmax(180px,1.8fr) repeat(4,minmax(78px,.75fr)) minmax(118px,1.05fr) 36px}.dts-tdPeak{display:flex}}
 .dts-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
 .dts-toolbarLabel{color:var(--dsw-alias-label-secondary);font-size:12px}
 .dts-date{box-sizing:border-box;height:30px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px}
@@ -2595,7 +2639,7 @@ window.__ModuleLoader__.load({
 .dts-budgetLine{font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary)}
 .dts-stale{color:var(--dsw-alias-state-warn-primary);font-size:11px;line-height:16px}
 .dts-fieldDesc[data-tone=warn]{color:var(--dsw-alias-state-warn-primary)}
-.dts-presetBar{display:flex;flex-direction:column;gap:6px;padding:10px 0 14px;border-bottom:.5px solid var(--dsw-alias-border-l1)}
+.dts-presetBar{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;padding:14px 16px 16px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}
 .dts-presetRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .dts-presetRow .dts-select{width:auto;min-width:220px}
 .dts-optRevert{box-sizing:border-box;height:28px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:none;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer}
@@ -3001,13 +3045,18 @@ window.__ModuleLoader__.load({
       if (values.length < 2) return null;
       const max = Math.max(1, ...values);
       const path = values
-        .map((v, i) =>
-          `${i === 0 ? "M" : "L"}${(i / (values.length - 1)) * 100},${30 - (v / max) * 28}`,
+        .map(
+          (v, i) =>
+            `${i === 0 ? "M" : "L"}${(i / (values.length - 1)) * 100},${30 - (v / max) * 28}`,
         )
         .join(" ");
       return h(
         "svg",
-        { viewBox: "0 0 100 32", preserveAspectRatio: "none", className: "dts-miniLine" },
+        {
+          viewBox: "0 0 100 32",
+          preserveAspectRatio: "none",
+          className: "dts-miniLine",
+        },
         // keep the stroke at a constant 1.5 CSS px: without this the non-uniform
         // viewBox stretch makes steep segments look thicker than flat ones
         h("path", {
@@ -3036,31 +3085,46 @@ window.__ModuleLoader__.load({
       if (data === null || data === undefined) return null;
       const rates = data.rates ?? { days: [], avgHitRate: 0, avgUnitCost: 0 };
       const cmp = data.comparison ?? null;
-      const entries = (data.budgetUsed !== undefined && doc?.budget !== undefined)
-        ? (function () {
-            // budgetProgress is computed on the Host too; this is the same
-            // shape, kept here as a defensive fallback for older Host builds.
-            const b = doc.budget ?? {};
-            const u = data.budgetUsed ?? {};
-            const pairs = [
-              ["dailyTokens", "dayTokens", "tokens"],
-              ["weeklyTokens", "weekTokens", "tokens"],
-              ["dailyCost", "dayCost", "cost"],
-              ["weeklyCost", "weekCost", "cost"],
-            ];
-            return pairs.map(([key, usedKey, unit]) => {
-              const limit = Number(b[key]) || 0;
-              const used = Number(u[usedKey]) || 0;
-              const ratio = limit > 0 ? used / limit : 0;
-              return {
-                key, unit, limit, used, ratio,
-                remaining: limit > 0 ? Math.max(0, limit - used) : null,
-                status: limit <= 0 ? "off" : ratio > 1 ? "exceeded" : ratio >= 0.8 ? "warning" : "ok",
-                eta: limit > 0 && u.elapsedShare > 0 && used > 0 ? used / u.elapsedShare : null,
-              };
-            });
-          })()
-        : [];
+      const entries =
+        data.budgetUsed !== undefined && doc?.budget !== undefined
+          ? (function () {
+              // budgetProgress is computed on the Host too; this is the same
+              // shape, kept here as a defensive fallback for older Host builds.
+              const b = doc.budget ?? {};
+              const u = data.budgetUsed ?? {};
+              const pairs = [
+                ["dailyTokens", "dayTokens", "tokens"],
+                ["weeklyTokens", "weekTokens", "tokens"],
+                ["dailyCost", "dayCost", "cost"],
+                ["weeklyCost", "weekCost", "cost"],
+              ];
+              return pairs.map(([key, usedKey, unit]) => {
+                const limit = Number(b[key]) || 0;
+                const used = Number(u[usedKey]) || 0;
+                const ratio = limit > 0 ? used / limit : 0;
+                return {
+                  key,
+                  unit,
+                  limit,
+                  used,
+                  ratio,
+                  remaining: limit > 0 ? Math.max(0, limit - used) : null,
+                  status:
+                    limit <= 0
+                      ? "off"
+                      : ratio > 1
+                        ? "exceeded"
+                        : ratio >= 0.8
+                          ? "warning"
+                          : "ok",
+                  eta:
+                    limit > 0 && u.elapsedShare > 0 && used > 0
+                      ? used / u.elapsedShare
+                      : null,
+                };
+              });
+            })()
+          : [];
       const activeBudgets = entries.filter((e) => e.status !== "off");
       const purposeLabel = (p) => {
         const key = `tool.purpose.${p}`;
@@ -3097,16 +3161,28 @@ window.__ModuleLoader__.load({
             h(
               "div",
               { className: "dts-insightHint" },
-              `${t("insight.avg7d")} · ${(data.movingHitRate ?? []).filter((v) => v !== null).slice(-1)[0] !== undefined
-                ? (((data.movingHitRate ?? []).filter((v) => v !== null).slice(-1)[0]) * 100).toFixed(1) + "%"
-                : "—"}`,
+              `${t("insight.avg7d")} · ${
+                (data.movingHitRate ?? [])
+                  .filter((v) => v !== null)
+                  .slice(-1)[0] !== undefined
+                  ? (
+                      (data.movingHitRate ?? [])
+                        .filter((v) => v !== null)
+                        .slice(-1)[0] * 100
+                    ).toFixed(1) + "%"
+                  : "—"
+              }`,
             ),
           ),
           h(
             "div",
             { className: "dts-insightBox" },
             h("div", { className: "dts-insightLabel" }, t("insight.unitCost")),
-            h("div", { className: "dts-insightValue" }, fmtCost(rates.avgUnitCost)),
+            h(
+              "div",
+              { className: "dts-insightValue" },
+              fmtCost(rates.avgUnitCost),
+            ),
             h(MiniLine, {
               points: rates.days.map((d) => d.unitCost),
               color: "var(--dsw-alias-state-warn-primary)",
@@ -3133,7 +3209,11 @@ window.__ModuleLoader__.load({
             { className: "dts-insightBox" },
             h("div", { className: "dts-insightLabel" }, t("budget.progress")),
             activeBudgets.length === 0
-              ? h("div", { className: "dts-insightHint" }, t("budget.status.ok"))
+              ? h(
+                  "div",
+                  { className: "dts-insightHint" },
+                  t("budget.status.ok"),
+                )
               : activeBudgets.map((e) =>
                   h(
                     "div",
@@ -3163,14 +3243,19 @@ window.__ModuleLoader__.load({
                       e.remaining !== null
                         ? t("budget.remaining").replace(
                             "{remaining}",
-                            e.unit === "cost" ? fmtCost(e.remaining) : formatInt(e.remaining),
+                            e.unit === "cost"
+                              ? fmtCost(e.remaining)
+                              : formatInt(e.remaining),
                           )
                         : "",
                       e.eta !== null
-                        ? " · " + t("budget.eta").replace(
-                            "{value}",
-                            e.unit === "cost" ? fmtCost(e.eta) : formatInt(e.eta),
-                          )
+                        ? " · " +
+                            t("budget.eta").replace(
+                              "{value}",
+                              e.unit === "cost"
+                                ? fmtCost(e.eta)
+                                : formatInt(e.eta),
+                            )
                         : "",
                     ),
                   ),
@@ -3203,21 +3288,43 @@ window.__ModuleLoader__.load({
           h(
             "div",
             { className: "dts-healthRow" },
-            h("span", null, health.stale ? t("health.stale") : t("health.fresh")),
-            h("span", null, t("health.days").replace("{count}", String(health.dayCount ?? 0))),
-            h("span", null,
-              t("health.unpriced").replace("{count}", String((health.unpricedModels ?? []).length))),
-            h("span", null, health.hasMetrics ? t("health.metrics") : t("health.noMetrics")),
+            h(
+              "span",
+              null,
+              health.stale ? t("health.stale") : t("health.fresh"),
+            ),
+            h(
+              "span",
+              null,
+              t("health.days").replace("{count}", String(health.dayCount ?? 0)),
+            ),
+            h(
+              "span",
+              null,
+              t("health.unpriced").replace(
+                "{count}",
+                String((health.unpricedModels ?? []).length),
+              ),
+            ),
+            h(
+              "span",
+              null,
+              health.hasMetrics ? t("health.metrics") : t("health.noMetrics"),
+            ),
             health.lastScanAt
-              ? h("span", null,
-                  t("health.scan").replace("{time}", new Date(health.lastScanAt).toLocaleString()))
+              ? h(
+                  "span",
+                  null,
+                  t("health.scan").replace(
+                    "{time}",
+                    new Date(health.lastScanAt).toLocaleString(),
+                  ),
+                )
               : null,
           ),
         ),
       );
     }
-
-
 
     /**
      * P2 runtime metrics folded from the session log.
@@ -3265,8 +3372,9 @@ window.__ModuleLoader__.load({
       const spark = pressure.slice(-40).map((p) => Number(p?.[1]) || 0);
       const peak = Math.max(1, ...spark);
       const path = spark
-        .map((v, i) =>
-          `${i === 0 ? "M" : "L"}${(i / Math.max(1, spark.length - 1)) * 100},${30 - (v / peak) * 28}`,
+        .map(
+          (v, i) =>
+            `${i === 0 ? "M" : "L"}${(i / Math.max(1, spark.length - 1)) * 100},${30 - (v / peak) * 28}`,
         )
         .join(" ");
       const cell = (label, value) =>
@@ -3296,7 +3404,10 @@ window.__ModuleLoader__.load({
               "div",
               { className: "dts-metricGrid" },
               cell(t("metric.llmCalls"), formatInt(llmCalls)),
-              cell(t("metric.ttft"), t("metric.avgTtft").replace("{value}", formatInt(avgTtft))),
+              cell(
+                t("metric.ttft"),
+                t("metric.avgTtft").replace("{value}", formatInt(avgTtft)),
+              ),
               cell(t("metric.decode"), formatCompact(decodeMs) + " ms"),
               cell(t("metric.llm"), formatCompact(llmMs) + " ms"),
             ),
@@ -3314,7 +3425,10 @@ window.__ModuleLoader__.load({
                 t("metric.topTools"),
                 tools.length === 0
                   ? "—"
-                  : tools.slice(0, 3).map((r) => String(r[0])).join(", "),
+                  : tools
+                      .slice(0, 3)
+                      .map((r) => String(r[0]))
+                      .join(", "),
               ),
             ),
           ),
@@ -3342,13 +3456,20 @@ window.__ModuleLoader__.load({
               { className: "dts-insightValue" },
               windowValue === null
                 ? "—"
-                : t("metric.window").replace("{value}", formatCompact(windowValue)),
+                : t("metric.window").replace(
+                    "{value}",
+                    formatCompact(windowValue),
+                  ),
             ),
             path === ""
               ? null
               : h(
                   "svg",
-                  { viewBox: "0 0 100 32", preserveAspectRatio: "none", className: "dts-miniLine" },
+                  {
+                    viewBox: "0 0 100 32",
+                    preserveAspectRatio: "none",
+                    className: "dts-miniLine",
+                  },
                   h("path", {
                     d: path,
                     fill: "none",
@@ -4236,6 +4357,7 @@ window.__ModuleLoader__.load({
             role: "dialog",
             "aria-modal": "true",
             "aria-label": t("settings.title"),
+            "aria-busy": busy ? "true" : "false",
           },
           h(
             "div",
@@ -4314,14 +4436,16 @@ window.__ModuleLoader__.load({
                             setModels(next);
                           },
                           onAdd: (name) => {
-            // A `provider/model` key inherits the bare model id's price, so
-            // "price separately" starts from those numbers instead of an empty
-            // row: the user only edits what differs for this provider.
-            const slash = name.indexOf("/");
-            const base =
-              slash > 0 ? models[name.slice(slash + 1)] : undefined;
-            patchModel(name, { ...(base ?? EMPTY_MODEL_ROW) });
-          },
+                            // A `provider/model` key inherits the bare model id's price, so
+                            // "price separately" starts from those numbers instead of an empty
+                            // row: the user only edits what differs for this provider.
+                            const slash = name.indexOf("/");
+                            const base =
+                              slash > 0
+                                ? models[name.slice(slash + 1)]
+                                : undefined;
+                            patchModel(name, { ...(base ?? EMPTY_MODEL_ROW) });
+                          },
                         }),
                       )
                     : null,
@@ -4442,6 +4566,8 @@ window.__ModuleLoader__.load({
               {
                 className: "dts-modalNote",
                 "data-tone": note?.tone ?? "",
+                role: note?.tone === "error" ? "alert" : "status",
+                "aria-live": note?.tone === "error" ? "assertive" : "polite",
               },
               note?.text ?? t("settings.inherited"),
             ),
@@ -4889,7 +5015,8 @@ window.__ModuleLoader__.load({
             : rows.map((entry) => {
                 const source = sourceOf(entry.model);
                 const row = source?.row;
-                const inherited = source !== undefined && source.from !== entry.model;
+                const inherited =
+                  source !== undefined && source.from !== entry.model;
                 const readOnly = inherited;
                 const priceCell = (field, withAdd) =>
                   h(
@@ -4980,7 +5107,10 @@ window.__ModuleLoader__.load({
                           h("input", {
                             type: "checkbox",
                             checked: enabled,
-                            disabled: !editable || readOnly || profileNames.length === 0,
+                            disabled:
+                              !editable ||
+                              readOnly ||
+                              profileNames.length === 0,
                             onChange: (event) => {
                               // Turning the toggle on must pick a schedule that
                               // exists, else the row would look enabled while
@@ -5505,7 +5635,15 @@ window.__ModuleLoader__.load({
      * pickers — because the two features share one mental model ("what the
      * plugin sends to a model on your behalf"); only the config keys differ.
      */
-    function GeneralTab({ draft, doc, editable, t, onCurrency, onZone, onPatch }) {
+    function GeneralTab({
+      draft,
+      doc,
+      editable,
+      t,
+      onCurrency,
+      onZone,
+      onPatch,
+    }) {
       const zone =
         typeof draft.timeZone === "string" && draft.timeZone !== ""
           ? draft.timeZone
@@ -5517,12 +5655,13 @@ window.__ModuleLoader__.load({
       // The four budget thresholds; zero means the alert is off. They travel
       // with the rest of the config so Config validates them on save like
       // every other field.
-      const budget = draft.budget ?? doc?.value?.budget ?? {
-        dailyTokens: 0,
-        weeklyTokens: 0,
-        dailyCost: 0,
-        weeklyCost: 0,
-      };
+      const budget = draft.budget ??
+        doc?.value?.budget ?? {
+          dailyTokens: 0,
+          weeklyTokens: 0,
+          dailyCost: 0,
+          weeklyCost: 0,
+        };
       return h(
         "div",
         { className: "dts-section" },
@@ -5617,7 +5756,11 @@ window.__ModuleLoader__.load({
         h(
           "div",
           { className: "dts-group" },
-          h("div", { className: "dts-groupTitle" }, t("settings.automation.title")),
+          h(
+            "div",
+            { className: "dts-groupTitle" },
+            t("settings.automation.title"),
+          ),
           h("p", { className: "dts-fieldDesc" }, t("settings.automation.hint")),
           h(
             "label",
@@ -5636,12 +5779,23 @@ window.__ModuleLoader__.load({
             }),
             h("span", null, t("settings.automation.budgetAction")),
           ),
-          h("p", { className: "dts-fieldDesc" }, t("settings.automation.budgetActionHint")),
+          h(
+            "p",
+            { className: "dts-fieldDesc" },
+            t("settings.automation.budgetActionHint"),
+          ),
           h(
             "div",
             { className: "dts-field" },
-            h("div", { className: "dts-fieldHead" },
-              h("span", { className: "dts-fieldKey" }, t("settings.automation.webhook"))),
+            h(
+              "div",
+              { className: "dts-fieldHead" },
+              h(
+                "span",
+                { className: "dts-fieldKey" },
+                t("settings.automation.webhook"),
+              ),
+            ),
             h("input", {
               className: "dts-input",
               type: "text",
@@ -5655,25 +5809,41 @@ window.__ModuleLoader__.load({
                   },
                 }),
             }),
-            h("p", { className: "dts-fieldDesc" }, t("settings.automation.webhookHint")),
+            h(
+              "p",
+              { className: "dts-fieldDesc" },
+              t("settings.automation.webhookHint"),
+            ),
           ),
           h(
             "div",
             { className: "dts-field" },
-            h("div", { className: "dts-fieldHead" },
-              h("span", { className: "dts-fieldKey" }, t("settings.automation.cooldown"))),
+            h(
+              "div",
+              { className: "dts-fieldHead" },
+              h(
+                "span",
+                { className: "dts-fieldKey" },
+                t("settings.automation.cooldown"),
+              ),
+            ),
             h("input", {
               className: "dts-input",
               type: "number",
               min: "1",
               step: "1",
               disabled: !editable,
-              value: String(Math.round((draft.budgetAction?.cooldownMs ?? 3600000) / 60000)),
+              value: String(
+                Math.round((draft.budgetAction?.cooldownMs ?? 3600000) / 60000),
+              ),
               onChange: (event) =>
                 onPatch({
                   budgetAction: {
                     ...(draft.budgetAction ?? {}),
-                    cooldownMs: Math.max(60000, (Number(event.target.value) || 60) * 60000),
+                    cooldownMs: Math.max(
+                      60000,
+                      (Number(event.target.value) || 60) * 60000,
+                    ),
                   },
                 }),
             }),
@@ -5681,8 +5851,15 @@ window.__ModuleLoader__.load({
           h(
             "div",
             { className: "dts-field" },
-            h("div", { className: "dts-fieldHead" },
-              h("span", { className: "dts-fieldKey" }, t("settings.automation.poll"))),
+            h(
+              "div",
+              { className: "dts-fieldHead" },
+              h(
+                "span",
+                { className: "dts-fieldKey" },
+                t("settings.automation.poll"),
+              ),
+            ),
             h("input", {
               className: "dts-input",
               type: "number",
@@ -5692,26 +5869,45 @@ window.__ModuleLoader__.load({
               value: String(Math.round((draft.pollIntervalMs ?? 0) / 1000)),
               onChange: (event) =>
                 onPatch({
-                  pollIntervalMs: Math.max(0, (Number(event.target.value) || 0) * 1000),
+                  pollIntervalMs: Math.max(
+                    0,
+                    (Number(event.target.value) || 0) * 1000,
+                  ),
                 }),
             }),
-            h("p", { className: "dts-fieldDesc" }, t("settings.automation.pollHint")),
+            h(
+              "p",
+              { className: "dts-fieldDesc" },
+              t("settings.automation.pollHint"),
+            ),
           ),
           h(
             "div",
             { className: "dts-field" },
-            h("div", { className: "dts-fieldHead" },
-              h("span", { className: "dts-fieldKey" }, t("settings.automation.reportPeriod"))),
+            h(
+              "div",
+              { className: "dts-fieldHead" },
+              h(
+                "span",
+                { className: "dts-fieldKey" },
+                t("settings.automation.reportPeriod"),
+              ),
+            ),
             h(
               "select",
               {
                 className: "dts-select",
                 disabled: !editable,
                 value: String(draft.reportPeriod ?? "week"),
-                onChange: (event) => onPatch({ reportPeriod: event.target.value }),
+                onChange: (event) =>
+                  onPatch({ reportPeriod: event.target.value }),
               },
               ["day", "week", "month"].map((id) =>
-                h("option", { key: id, value: id }, t("settings.automation." + id)),
+                h(
+                  "option",
+                  { key: id, value: id },
+                  t("settings.automation." + id),
+                ),
               ),
             ),
           ),
@@ -5915,7 +6111,9 @@ window.__ModuleLoader__.load({
       if (!/^-?\d+$/.test(trimmed)) return undefined;
       const value = Number(trimmed);
       if (!Number.isSafeInteger(value)) return undefined;
-      return value === -1 || (value >= 1 && value <= 2147483) ? value : undefined;
+      return value === -1 || (value >= 1 && value <= 2147483)
+        ? value
+        : undefined;
     }
 
     /**
@@ -6960,10 +7158,14 @@ window.__ModuleLoader__.load({
                 role: "button",
                 tabIndex: 0,
                 title: String(t("link.focusWorkspace")),
-                onClick: onPick === undefined ? undefined : () => onPick(entry.cwd),
-                onKeyDown: onPick === undefined ? undefined : (event) => {
-                  if (event.key === "Enter") onPick(entry.cwd);
-                },
+                onClick:
+                  onPick === undefined ? undefined : () => onPick(entry.cwd),
+                onKeyDown:
+                  onPick === undefined
+                    ? undefined
+                    : (event) => {
+                        if (event.key === "Enter") onPick(entry.cwd);
+                      },
               },
               h(
                 "span",
@@ -7199,8 +7401,7 @@ window.__ModuleLoader__.load({
               monthNames[date.getMonth()] ?? String(date.getMonth() + 1);
           const row = byDay.get(key);
           const value = row === undefined ? 0 : row[5];
-          const tipRow =
-            row ?? [key, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+          const tipRow = row ?? [key, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
           const clickable = row !== undefined && onPickDay !== undefined;
           cells.push(
             h("div", {
@@ -7847,7 +8048,9 @@ window.__ModuleLoader__.load({
        */
       const heatYears = useMemo(() => {
         const lastYear =
-          bounds.to === "" ? 2026 : Math.max(2026, Number(bounds.to.slice(0, 4)));
+          bounds.to === ""
+            ? 2026
+            : Math.max(2026, Number(bounds.to.slice(0, 4)));
         const years = [];
         for (let year = 2026; year <= lastYear; year += 1) years.push(year);
         return years;
@@ -8139,7 +8342,9 @@ window.__ModuleLoader__.load({
             `| ${report.totals?.input ?? 0} | ${report.totals?.output ?? 0} | ${report.totals?.cacheRead ?? 0} | ${report.totals?.cacheWrite ?? 0} | ${report.totals?.total ?? 0} | ${report.totals?.calls ?? 0} | ${report.totals?.cost ?? 0} |`,
             "",
             "### Top models",
-            ...(report.topModels ?? []).map(([k, v]) => `- ${k}: ${formatInt(v)}`),
+            ...(report.topModels ?? []).map(
+              ([k, v]) => `- ${k}: ${formatInt(v)}`,
+            ),
           ];
           const csv = [
             "Day,Input,Output,Cache read,Cache write,Total,Calls,Cost",
@@ -8156,16 +8361,21 @@ window.__ModuleLoader__.load({
               ? `token-panorama-report-${period}-${span}.csv`
               : `token-panorama-report-${period}-${span}.md`,
             ext === "csv" ? `\ufeff${csv}\r\n` : lines.join("\n") + "\n",
-            ext === "csv" ? "text/csv;charset=utf-8" : "text/markdown;charset=utf-8",
+            ext === "csv"
+              ? "text/csv;charset=utf-8"
+              : "text/markdown;charset=utf-8",
           );
           setActionNote(t("action.report"));
         } catch (failure) {
-          setActionNote(failure instanceof Error ? failure.message : String(failure));
+          setActionNote(
+            failure instanceof Error ? failure.message : String(failure),
+          );
         }
       };
       const copyTable = () => {
         setMenuOpen(false);
-        const header = "bucket\tinput\toutput\tcache_read\tcache_write\ttotal\tcalls";
+        const header =
+          "bucket\tinput\toutput\tcache_read\tcache_write\ttotal\tcalls";
         const body = exportRows()
           .map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6]].join("\t"))
           .join("\n");
@@ -8189,7 +8399,9 @@ window.__ModuleLoader__.load({
               : `${result?.summary?.added ?? 0} added / ${result?.summary?.skipped ?? 0} skipped`,
           );
         } catch (failure) {
-          setActionNote(failure instanceof Error ? failure.message : String(failure));
+          setActionNote(
+            failure instanceof Error ? failure.message : String(failure),
+          );
         }
       };
       const rebuild = async () => {
@@ -8199,7 +8411,9 @@ window.__ModuleLoader__.load({
           await load(true);
           setActionNote(t("action.health"));
         } catch (failure) {
-          setActionNote(failure instanceof Error ? failure.message : String(failure));
+          setActionNote(
+            failure instanceof Error ? failure.message : String(failure),
+          );
         }
       };
 
@@ -8304,12 +8518,20 @@ window.__ModuleLoader__.load({
                   ),
                   h(
                     "button",
-                    { type: "button", role: "menuitem", onClick: () => void generateReport("md") },
+                    {
+                      type: "button",
+                      role: "menuitem",
+                      onClick: () => void generateReport("md"),
+                    },
                     t("action.reportMd"),
                   ),
                   h(
                     "button",
-                    { type: "button", role: "menuitem", onClick: () => void generateReport("csv") },
+                    {
+                      type: "button",
+                      role: "menuitem",
+                      onClick: () => void generateReport("csv"),
+                    },
                     t("action.reportCsv"),
                   ),
                   h(
@@ -8319,12 +8541,20 @@ window.__ModuleLoader__.load({
                   ),
                   h(
                     "button",
-                    { type: "button", role: "menuitem", onClick: () => void syncPrices() },
+                    {
+                      type: "button",
+                      role: "menuitem",
+                      onClick: () => void syncPrices(),
+                    },
                     t("action.priceSync"),
                   ),
                   h(
                     "button",
-                    { type: "button", role: "menuitem", onClick: () => void rebuild() },
+                    {
+                      type: "button",
+                      role: "menuitem",
+                      onClick: () => void rebuild(),
+                    },
                     t("action.health"),
                   ),
                 )
@@ -8827,7 +9057,11 @@ window.__ModuleLoader__.load({
               toolbar,
               actionNote === ""
                 ? null
-                : h("div", { className: "dts-actionNote", role: "status" }, actionNote),
+                : h(
+                    "div",
+                    { className: "dts-actionNote", role: "status" },
+                    actionNote,
+                  ),
               budgetLines.length === 0
                 ? null
                 : h(
@@ -8839,7 +9073,11 @@ window.__ModuleLoader__.load({
                       t("budget.title"),
                     ),
                     ...budgetLines.map((line) =>
-                      h("div", { key: line, className: "dts-budgetLine" }, line),
+                      h(
+                        "div",
+                        { key: line, className: "dts-budgetLine" },
+                        line,
+                      ),
                     ),
                   ),
               // The model card sits directly under the range card because its
@@ -8857,9 +9095,10 @@ window.__ModuleLoader__.load({
               }),
               h(MetricsCard, { doc, t, formatInt, formatCompact }),
               h(SessionList, {
-                sessions: focusWorkspace === null
-                  ? sessions
-                  : sessions.filter((row) => row.cwd === focusWorkspace),
+                sessions:
+                  focusWorkspace === null
+                    ? sessions
+                    : sessions.filter((row) => row.cwd === focusWorkspace),
                 t,
                 onExport: () =>
                   exportSessions(sessions, from, to, billing.currency),
@@ -8870,7 +9109,9 @@ window.__ModuleLoader__.load({
                 t,
                 focused: focusWorkspace,
                 onPick: (cwd) =>
-                  setFocusWorkspace((current) => (current === cwd ? null : cwd)),
+                  setFocusWorkspace((current) =>
+                    current === cwd ? null : cwd,
+                  ),
               }),
               footer,
               settingsOpen
@@ -9081,7 +9322,13 @@ window.__ModuleLoader__.load({
      * queue dock resolves its conversation service; the overlay slot passes
      * no props of its own, so nothing here relies on hook injection.
      */
-    function OptimizeButton({ sessionId, input, blocks, sessions, t: translate }) {
+    function OptimizeButton({
+      sessionId,
+      input,
+      blocks,
+      sessions,
+      t: translate,
+    }) {
       const t = translate ?? boundT;
       // Remember this window's model selection on every render. A newly opened
       // window has no selection of its own, so its optimizer inherits the one
@@ -9592,8 +9839,7 @@ window.__ModuleLoader__.load({
                 items.push({
                   id: "note",
                   label:
-                    tr("menu.note") +
-                    (notes.has(value.nodeKey) ? " 📝" : ""),
+                    tr("menu.note") + (notes.has(value.nodeKey) ? " 📝" : ""),
                   run: () => openNoteModal(ctx, value),
                 });
                 // The destructive group sits last and is labelled with the
@@ -9663,7 +9909,11 @@ window.__ModuleLoader__.load({
             // and a right-click inside a live selection is how readers reach
             // it. Click once to clear the selection and the row menu appears.
             const selection = target.ownerDocument.getSelection();
-            if (selection !== null && !selection.isCollapsed && selection.rangeCount > 0) {
+            if (
+              selection !== null &&
+              !selection.isCollapsed &&
+              selection.rangeCount > 0
+            ) {
               const keyboard = event.clientX === 0 && event.clientY === 0;
               const rects = selection.getRangeAt(0).getClientRects();
               const inside =
