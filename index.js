@@ -326,7 +326,9 @@ export function apply(ctx, config) {
     }
     const connection = ctx.connection;
     if (typeof connection?.requestRejection === "function")
-      return connection.requestRejection({ headers: req.headers }) === undefined;
+      return (
+        connection.requestRejection({ headers: req.headers }) === undefined
+      );
     return true;
   };
 
@@ -835,9 +837,10 @@ export function apply(ctx, config) {
         // actually saved instead of silently resetting to the defaults.
         budgetAction: {
           enabled: config?.budgetAction?.enabled === true,
-          webhookUrl: typeof config?.budgetAction?.webhookUrl === "string"
-            ? config.budgetAction.webhookUrl
-            : "",
+          webhookUrl:
+            typeof config?.budgetAction?.webhookUrl === "string"
+              ? config.budgetAction.webhookUrl
+              : "",
           cooldownMs: config?.budgetAction?.cooldownMs ?? 3_600_000,
         },
         pollIntervalMs: config?.pollIntervalMs ?? 0,
@@ -1074,9 +1077,10 @@ export function apply(ctx, config) {
     doc.metrics = usageMetricsOf(doc);
     doc.budgetAction = {
       enabled: config?.budgetAction?.enabled === true,
-      webhookUrl: typeof config?.budgetAction?.webhookUrl === "string"
-        ? config.budgetAction.webhookUrl
-        : "",
+      webhookUrl:
+        typeof config?.budgetAction?.webhookUrl === "string"
+          ? config.budgetAction.webhookUrl
+          : "",
       cooldownMs: config?.budgetAction?.cooldownMs ?? 3_600_000,
     };
     doc.pollIntervalMs = config?.pollIntervalMs ?? 0;
@@ -1110,7 +1114,10 @@ export function apply(ctx, config) {
   function budgetUsedFor(days, zone) {
     const now = new Date();
     const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
+      timeZone: zone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
     }).format(now);
     const [y, m, d] = today.split("-").map(Number);
     const asUtc = Date.UTC(y, m - 1, d);
@@ -1118,7 +1125,13 @@ export function apply(ctx, config) {
     const weekStart = new Date(asUtc - backToMonday * 86_400_000)
       .toISOString()
       .slice(0, 10);
-    const used = { dayTokens: 0, weekTokens: 0, dayCost: 0, weekCost: 0, elapsedShare: 1 };
+    const used = {
+      dayTokens: 0,
+      weekTokens: 0,
+      dayCost: 0,
+      weekCost: 0,
+      elapsedShare: 1,
+    };
     for (const row of Array.isArray(days) ? days : []) {
       if (!Array.isArray(row) || typeof row[0] !== "string") continue;
       if (row[0] < weekStart) continue;
@@ -1131,7 +1144,10 @@ export function apply(ctx, config) {
     }
     // Fraction of the local day already elapsed, used only for the linear ETA.
     const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: false,
+      timeZone: zone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
     }).formatToParts(now);
     const hh = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
     const mm = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
@@ -1296,7 +1312,10 @@ export function apply(ctx, config) {
           try {
             const body = await readBody(req);
             if (method === "summary") {
-              writeJson(res, 200, { ok: true, value: await summaryValue(body) });
+              writeJson(res, 200, {
+                ok: true,
+                value: await summaryValue(body),
+              });
               return;
             }
             if (method === "refresh") {
@@ -1594,7 +1613,9 @@ export function apply(ctx, config) {
               // (a brand-new browser window with no prior render, say): the
               // deployment default still gives the optimizer a real route, so
               // an unset optimizer config can never make the button fail.
-              const fallback = ctx.get("agentDefaultModel", false)?.currentSelection?.();
+              const fallback = ctx
+                .get("agentDefaultModel", false)
+                ?.currentSelection?.();
               const defaulted =
                 fallback !== null &&
                 typeof fallback === "object" &&
@@ -1794,7 +1815,7 @@ export function apply(ctx, config) {
               // rather than trusted from the Client.
               const period = ["day", "week", "month"].includes(body.period)
                 ? body.period
-                : config?.reportPeriod ?? "week";
+                : (config?.reportPeriod ?? "week");
               const doc = await decorate(index.snapshot(null), false);
               const report = buildReport(doc, {
                 period,
@@ -1832,9 +1853,8 @@ export function apply(ctx, config) {
               const enabled = config?.budgetAction?.enabled === true;
               const sessionId =
                 typeof body.sessionId === "string" ? body.sessionId : "";
-              const agent = sessionId === ""
-                ? undefined
-                : agentForSession(ctx, sessionId);
+              const agent =
+                sessionId === "" ? undefined : agentForSession(ctx, sessionId);
               const cooldown = config?.budgetAction?.cooldownMs ?? 3_600_000;
               const cooling = Date.now() - lastBudgetActionAt < cooldown;
               if (!enabled || agent === undefined || cooling) {
@@ -1842,7 +1862,11 @@ export function apply(ctx, config) {
                   ok: true,
                   value: {
                     compacted: false,
-                    reason: !enabled ? "disabled" : agent === undefined ? "no-session" : "cooldown",
+                    reason: !enabled
+                      ? "disabled"
+                      : agent === undefined
+                        ? "no-session"
+                        : "cooldown",
                   },
                 });
                 return;
@@ -1858,7 +1882,9 @@ export function apply(ctx, config) {
                     body: JSON.stringify({ at: Date.now(), reason: "budget" }),
                     signal: AbortSignal.timeout(5000),
                   });
-                } catch { /* a dead webhook must not fail the action */ }
+                } catch {
+                  /* a dead webhook must not fail the action */
+                }
               }
               writeJson(res, 200, {
                 ok: true,

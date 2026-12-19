@@ -4236,8 +4236,7 @@ window.__ModuleLoader__.load({
         setNote(null);
         try {
           const result = await api.saveConfig(draft);
-          setDoc(result);
-          setDraft(result.value ?? result.override ?? {});
+          applySavedConfig(result);
           setNote({ tone: "ok", text: t("settings.saved") });
           onSaved();
         } catch (error) {
@@ -4245,6 +4244,31 @@ window.__ModuleLoader__.load({
         } finally {
           setBusy(false);
         }
+      };
+
+      /**
+       * Apply a save response without dropping the live picker catalog.
+       *
+       * The save route returns the resolved config, but intentionally omits the
+       * catalog and other read-only metadata used by this modal. Replacing the
+       * whole document with that narrow response leaves SearchSelect with no
+       * provider/model options, so its selected values render as "unset" until
+       * the modal is reopened and fetches the full document again.
+       */
+      const applySavedConfig = (result) => {
+        const saved = result?.value ?? result?.override;
+        if (saved === undefined) return;
+        setDraft(saved);
+        setDoc((current) =>
+          current === null
+            ? result
+            : {
+                ...current,
+                value: saved,
+                override: result?.override ?? current.override,
+                editable: result?.editable ?? current.editable,
+              },
+        );
       };
 
       const editable = doc?.editable === true;
@@ -4682,8 +4706,7 @@ window.__ModuleLoader__.load({
                     api
                       .restoreConfig(0)
                       .then((result) => {
-                        setDoc(result);
-                        setDraft(result.value ?? result.override ?? {});
+                        applySavedConfig(result);
                         setNote({ tone: "ok", text: t("settings.restored") });
                         onSaved();
                       })

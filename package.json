@@ -1,6 +1,6 @@
 {
   "name": "dsh-token-panorama",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "type": "module",
   "description": "Token panorama for DSH: lifetime totals, cache hit rate and unit cost, peak/off-peak billing, calendar heatmap, trend and efficiency charts, budget alerts and progress, session/workspace/model breakdown, tool self-consumption ledger, runtime metrics, CSV/JSON/Markdown export, periodic reports, price sync, plus context clear/compact, chat right-click delete and compact-to-here, prompt optimization, auto answers, and ja/zh/en locales.",
   "keywords": [

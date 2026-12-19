@@ -151,15 +151,15 @@ The window edits the config by structure, not by field name: model prices are a 
 reusable profiles, and holidays are a checklist, none of which a generic key/value editor can express. It has
 seven tabs:
 
-| Tab | Contents |
-| --- | --- |
-| **Models & prices** | One row per model with four independent price inputs (miss input, cache-hit input, cache write, output), plus the peak toggle with its schedule picker and the delete button pinned to the right edge |
-| **Peak schedules** | Reusable profiles: name, automatic mode, any number of start–end windows, off-peak ratio |
-| **Holidays** | Calendars shipped with the plugin; tick to enable |
-| **Context** | The compaction instruction, its model route, the live context readout, and the automatic and segmented compaction switches |
-| **Prompt optimization** | The optimizer instruction, its model route, and whether the request carries an excerpt of the session's context |
-| **Auto answers** | The answering instruction, its model route, the wait limit, and the master switch |
-| **General** | Billing time zone and currency, plus the four budget-alert thresholds |
+| Tab                     | Contents                                                                                                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Models & prices**     | One row per model with four independent price inputs (miss input, cache-hit input, cache write, output), plus the peak toggle with its schedule picker and the delete button pinned to the right edge |
+| **Peak schedules**      | Reusable profiles: name, automatic mode, any number of start–end windows, off-peak ratio                                                                                                              |
+| **Holidays**            | Calendars shipped with the plugin; tick to enable                                                                                                                                                     |
+| **Context**             | The compaction instruction, its model route, the live context readout, and the automatic and segmented compaction switches                                                                            |
+| **Prompt optimization** | The optimizer instruction, its model route, and whether the request carries an excerpt of the session's context                                                                                       |
+| **Auto answers**        | The answering instruction, its model route, the wait limit, and the master switch                                                                                                                     |
+| **General**             | Billing time zone and currency, plus the four budget-alert thresholds                                                                                                                                 |
 
 The window can **export** the billing configuration to JSON and **import** a shared one; an import only
 fills the form, so nothing changes until Save is pressed. Its bottom row also holds **Clear parse cache**,
@@ -168,14 +168,14 @@ re-reads every session log, the second is described below.
 
 The model list defaults to the models the logs actually contain, ordered by usage, so opening the window
 puts a row in front of you for every model currently being charged. A model with no price row yet shows
-"not priced" and an *add price* button.
+"not priced" and an _add price_ button.
 
 Usage is keyed by **`provider/model`**, not by model id alone: the session log records both on the
 assistant message's source, so the same model id served by two providers appears as two rows in the
 model distribution and can bill at two prices. A `provider/model` key uses its own price row when
 one exists; otherwise it inherits the bare model id's row, and only then falls back to `defaultPrice`.
 That means a config written before providers were recorded keeps working unchanged. In the price table
-an inherited row is shown read-only as "inherits &lt;model&gt;" with a *price separately* button that
+an inherited row is shown read-only as "inherits &lt;model&gt;" with a _price separately_ button that
 starts a `provider/model` override pre-filled from those numbers (enter the key as
 `Provider/model` to add one by hand). The cost card names a key with neither row
 ("kimi-k3.1-pro is not priced; charging the default") instead of quietly billing zero.
@@ -183,12 +183,12 @@ starts a `provider/model` override pre-filled from those numbers (enter the key 
 Four rates, billed separately. A provider does not treat every input token alike, so the sheet has one
 column per thing it charges for:
 
-| Column | What it bills | When the provider does not charge for it |
-| --- | --- | --- |
-| Miss input | Input sent for the first time, with no prefix-cache hit | The listed rate |
-| Cache-hit input | Input served from the prefix cache | 0 |
-| Cache write | Input stored into the cache | 0 |
-| Output | What the model generated | The listed rate |
+| Column          | What it bills                                           | When the provider does not charge for it |
+| --------------- | ------------------------------------------------------- | ---------------------------------------- |
+| Miss input      | Input sent for the first time, with no prefix-cache hit | The listed rate                          |
+| Cache-hit input | Input served from the prefix cache                      | 0                                        |
+| Cache write     | Input stored into the cache                             | 0                                        |
+| Output          | What the model generated                                | The listed rate                          |
 
 Keeping the two cache columns apart matters: a write stores input and a read fetches it back, and their rates
 commonly differ by more than ten times. Collapse them into one number and a session warming a cache prices
@@ -208,13 +208,13 @@ default), so there is one price sheet to maintain and changing the ratio re-pric
 
 The mode decides which days a schedule applies to, following the shape of an alarm's repeat rule:
 
-| Mode | Meaning |
-| --- | --- |
-| Every day | No weekday or holiday filter |
+| Mode                                | Meaning                                         |
+| ----------------------------------- | ----------------------------------------------- |
+| Every day                           | No weekday or holiday filter                    |
 | Statutory workdays (skips holidays) | Monday to Friday, excluding any enabled holiday |
-| Statutory holidays (skips workdays) | Only on enabled holidays |
-| Monday to Friday | Weekday only; ignore holidays |
-| Custom | Any combination of the seven weekdays |
+| Statutory holidays (skips workdays) | Only on enabled holidays                        |
+| Monday to Friday                    | Weekday only; ignore holidays                   |
+| Custom                              | Any combination of the seven weekdays           |
 
 ### Time windows
 
@@ -272,7 +272,7 @@ commands (`/clear-context` and `/compact-context`), so they work without the mou
 
 They differ in what they replace. Clear takes the whole surface and therefore needs an idle session: a step
 appending during the rewrite would be dropped with the history it belongs to. Compact takes only the span it
-selected *before* summarizing, up to the last cut that does not split a tool-call/result pair, so it works
+selected _before_ summarizing, up to the last cut that does not split a tool-call/result pair, so it works
 mid-conversation, and everything written while the summarizer runs is replayed verbatim behind the checkpoint.
 The session and its log are untouched either way: the events stay on disk, the surface only stops showing the
 replaced part, and the context window is freed.
@@ -446,7 +446,7 @@ lost question.
 With the switch on, the wait limit also governs the `ask_user_question` call itself. The plugin shadows that
 tool for each agent with the platform's timed variant, so the foreground wait expires after the same number of
 seconds instead of hanging until you answer. An expired call returns a **pending** result, not a skipped answer:
-the question is projected as *continued*, a card stays in the conversation, and answering it later steers the
+the question is projected as _continued_, a card stays in the conversation, and answering it later steers the
 reply into the same turn. This is why a timeout never makes the question disappear. With the switch off, or the
 limit set to `-1`, the shadow delegates to the platform's untimed wait and questions behave exactly as before.
 
@@ -596,32 +596,32 @@ no such service or no matching row, the window degrades to read-only and says wh
 The Host registers a prefix route at `/token-stats/api`. Every request must pass the platform's own
 Host/Origin fence (`ctx.connection.requestRejection`) and be `POST` with a JSON body.
 
-| Method       | Body                | Purpose                                                         |
-| ------------ | ------------------- | --------------------------------------------------------------- |
-| `summary`    | `{}`                | Return the current snapshot, re-scanning only changed sessions. |
-| `summary`    | `{"refresh": true}` | Distrust this plugin's folds and rebuild them, still seeding from any Host projection row that proves itself. |
-| `refresh`    | `{}`                | Alias for a forced refresh.                                     |
-| `config`     | `{}`                | Return the live config, its field list, and editability. `models` carries the Host's live model catalog (each entry with its context window). |
-| `saveConfig` | `{"value": {...}}`  | Validate and persist a config; returns it with the field list. Automatic compaction runs in this plugin and writes no platform config, so there is no "did the mirror land" field. |
-| `restoreConfig` | `{"position": 0}` | Write the backup at `position` (0 = newest) back through `saveConfig`, snapshotting the current one too; returns the saved config, field list and `restoredAt`. A missing position answers 404. |
-| `holidays`   | `{}`                | Force a re-fetch; returns whether it changed and the per-year list. |
-| `clearContext` | `{"sessionId": "..."}` | Replace that session's whole surface with a placeholder. |
-| `compactContext` | `{"sessionId": "..."}` | Summarize that session with a direct model call and replace the surface. |
-| `deleteMessage` | `{"sessionId": "...", "nodeKey": "..."}` | Delete the right-clicked chat row's content (with its paired tool call/result) from the context, replacing the run with an empty system node. |
-| `deleteMessages` | `{"sessionId": "...", "nodeKeys": ["..."]}` | Multi-select batch delete: delete several rows in one action, merging overlapping runs and keeping unselected rows between them. |
-| `clearThrough` | `{"sessionId": "...", "nodeKey": "..."}` | Delete everything above the row without summarizing (the "clear to here" cut), leaving the row and everything below untouched. |
-| `undoDelete` | `{"sessionId": "...", "runIds": ["..."]}` | Drop queued deletes that have not been written yet (`runIds` optional: defaults to the latest delete group). |
-| `rowInfo` | `{"sessionId": "...", "nodeKey": "..."}` | Read-only menu lookup: the row's tokens, cumulative tokens through it, and which actions apply. |
-| `turnRows` | `{"sessionId": "...", "nodeKey": "..."}` | The clicked row's whole turn as row keys (for folding), with representative-row candidates. |
-| `nodeMarkdown` | `{"sessionId": "...", "nodeKey": "..."}` | The row's content rendered as clean Markdown (copy-as-Markdown source). |
-| `nodeEvents` | `{"sessionId": "...", "nodeKey": "..."}` | The row's raw stored log events, for the raw-event viewer. |
-| `compactThrough` | `{"sessionId": "...", "nodeKey": "..."}` | Compact everything above the row into a summary, leaving the row and everything below unchanged. |
-| `contextPressure` | `{"sessionId": "..."}` | Measure one session: total tokens, the system/tools/messages split, the routed model's context window, and the share in use. |
-| `optimizePrompt` | `{"sessionId": "...", "text": "...", "route": {...}}` | Rewrite the composer draft with the optimizer model and return only the rewritten text; `text` is required, `route` is an optional provider/model hint. |
-| `report` | `{"period": "week"}` | Build a day / week / month report from the current snapshot; returns totals, top models, top workspaces and highlights. |
-| `priceSync` | `{"onlyMissing": true}` | Best-effort fetch of a public price sheet; never writes config. The manual sheet stays authoritative. |
-| `budgetAction` | `{"sessionId": "..."}` | If enabled and out of cooldown, compact the open session on a budget breach and POST a webhook when configured. |
-| `status`, `pricePresets`, `applyPresets`, `configBackups`, `clearCache` | see the settings window | Session/lock status, built-in price presets, the config backup ring, and a forced cache rebuild. |
+| Method                                                                  | Body                                                  | Purpose                                                                                                                                                                                         |
+| ----------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `summary`                                                               | `{}`                                                  | Return the current snapshot, re-scanning only changed sessions.                                                                                                                                 |
+| `summary`                                                               | `{"refresh": true}`                                   | Distrust this plugin's folds and rebuild them, still seeding from any Host projection row that proves itself.                                                                                   |
+| `refresh`                                                               | `{}`                                                  | Alias for a forced refresh.                                                                                                                                                                     |
+| `config`                                                                | `{}`                                                  | Return the live config, its field list, and editability. `models` carries the Host's live model catalog (each entry with its context window).                                                   |
+| `saveConfig`                                                            | `{"value": {...}}`                                    | Validate and persist a config; returns it with the field list. Automatic compaction runs in this plugin and writes no platform config, so there is no "did the mirror land" field.              |
+| `restoreConfig`                                                         | `{"position": 0}`                                     | Write the backup at `position` (0 = newest) back through `saveConfig`, snapshotting the current one too; returns the saved config, field list and `restoredAt`. A missing position answers 404. |
+| `holidays`                                                              | `{}`                                                  | Force a re-fetch; returns whether it changed and the per-year list.                                                                                                                             |
+| `clearContext`                                                          | `{"sessionId": "..."}`                                | Replace that session's whole surface with a placeholder.                                                                                                                                        |
+| `compactContext`                                                        | `{"sessionId": "..."}`                                | Summarize that session with a direct model call and replace the surface.                                                                                                                        |
+| `deleteMessage`                                                         | `{"sessionId": "...", "nodeKey": "..."}`              | Delete the right-clicked chat row's content (with its paired tool call/result) from the context, replacing the run with an empty system node.                                                   |
+| `deleteMessages`                                                        | `{"sessionId": "...", "nodeKeys": ["..."]}`           | Multi-select batch delete: delete several rows in one action, merging overlapping runs and keeping unselected rows between them.                                                                |
+| `clearThrough`                                                          | `{"sessionId": "...", "nodeKey": "..."}`              | Delete everything above the row without summarizing (the "clear to here" cut), leaving the row and everything below untouched.                                                                  |
+| `undoDelete`                                                            | `{"sessionId": "...", "runIds": ["..."]}`             | Drop queued deletes that have not been written yet (`runIds` optional: defaults to the latest delete group).                                                                                    |
+| `rowInfo`                                                               | `{"sessionId": "...", "nodeKey": "..."}`              | Read-only menu lookup: the row's tokens, cumulative tokens through it, and which actions apply.                                                                                                 |
+| `turnRows`                                                              | `{"sessionId": "...", "nodeKey": "..."}`              | The clicked row's whole turn as row keys (for folding), with representative-row candidates.                                                                                                     |
+| `nodeMarkdown`                                                          | `{"sessionId": "...", "nodeKey": "..."}`              | The row's content rendered as clean Markdown (copy-as-Markdown source).                                                                                                                         |
+| `nodeEvents`                                                            | `{"sessionId": "...", "nodeKey": "..."}`              | The row's raw stored log events, for the raw-event viewer.                                                                                                                                      |
+| `compactThrough`                                                        | `{"sessionId": "...", "nodeKey": "..."}`              | Compact everything above the row into a summary, leaving the row and everything below unchanged.                                                                                                |
+| `contextPressure`                                                       | `{"sessionId": "..."}`                                | Measure one session: total tokens, the system/tools/messages split, the routed model's context window, and the share in use.                                                                    |
+| `optimizePrompt`                                                        | `{"sessionId": "...", "text": "...", "route": {...}}` | Rewrite the composer draft with the optimizer model and return only the rewritten text; `text` is required, `route` is an optional provider/model hint.                                         |
+| `report`                                                                | `{"period": "week"}`                                  | Build a day / week / month report from the current snapshot; returns totals, top models, top workspaces and highlights.                                                                         |
+| `priceSync`                                                             | `{"onlyMissing": true}`                               | Best-effort fetch of a public price sheet; never writes config. The manual sheet stays authoritative.                                                                                           |
+| `budgetAction`                                                          | `{"sessionId": "..."}`                                | If enabled and out of cooldown, compact the open session on a budget breach and POST a webhook when configured.                                                                                 |
+| `status`, `pricePresets`, `applyPresets`, `configBackups`, `clearCache` | see the settings window                               | Session/lock status, built-in price presets, the config backup ring, and a forced cache rebuild.                                                                                                |
 
 Response shape:
 
@@ -686,7 +686,7 @@ Three extra per-model fields let the Client narrow the whole page to one model w
 - `modelDays`: `[model, dayRows]`, used to rebuild that model's trend and heatmap over any range.
 - `modelHours`: `[model, hourRows]`, the hour-grain twin of `modelDays`.
 - `modelBilling`: `[model, {cost, peakCost, offPeakCost, peakTokens, offPeakTokens, peakCalls,
-  offPeakCalls, hits, misses}]`, used to rebuild its cost, peak/off-peak and hit-rate figures.
+offPeakCalls, hits, misses}]`, used to rebuild its cost, peak/off-peak and hit-rate figures.
 
 Each family sums back to the global `totals` and `billing` exactly.
 
