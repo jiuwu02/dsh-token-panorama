@@ -104,6 +104,63 @@ export { Config };
 /** Prefix route owned by this plugin. */
 const ROUTE = "/token-stats/api";
 
+/** Package name of the declarative Agent preset rows that host the official engines. */
+const AGENT_PRESET_PLUGIN = "@deepseek-ai/dsh-agent-preset";
+/** Package name of the official compaction backend mounted inside each preset. */
+const OFFICIAL_COMPACTION_PLUGIN = "@deepseek-ai/dsh-compaction-basic";
+
+/**
+ * Mirror a compaction route into every official backend row of one preset.
+ *
+ * The official backend reads `summarizationProvider` and `summarizationModel`
+ * from its own preset-scoped configuration. Those two fields are the route to
+ * synchronize; thresholds, retention and output budget stay with the official
+ * engine so this plugin does not silently take over its pressure policy.
+ * @param plugins - a preset's plugin rows, including nested groups.
+ * @param provider - the trimmed provider summaries should run on.
+ * @param model - the trimmed model summaries should run on.
+ * @returns how many official rows were found and whether any value changed.
+ */
+function mirrorOfficialCompactionRoute(plugins, provider, model) {
+  let found = 0;
+  let changed = false;
+  const visit = (rows) => {
+    if (!Array.isArray(rows)) return;
+    for (const row of rows) {
+      if (row === null || typeof row !== "object") continue;
+      if (row.name === OFFICIAL_COMPACTION_PLUGIN) {
+        found += 1;
+        const current =
+          row.config !== null &&
+          typeof row.config === "object" &&
+          !Array.isArray(row.config)
+            ? row.config
+            : {};
+        const currentProvider =
+          typeof current.summarizationProvider === "string"
+            ? current.summarizationProvider
+            : "";
+        const currentModel =
+          typeof current.summarizationModel === "string"
+            ? current.summarizationModel
+            : "";
+        if (currentProvider !== provider || currentModel !== model) {
+          row.config = {
+            ...current,
+            summarizationProvider: provider,
+            summarizationModel: model,
+          };
+          changed = true;
+        }
+      }
+      // A nested `cordis:group` keeps its children in `config` as an array.
+      if (Array.isArray(row.config)) visit(row.config);
+    }
+  };
+  visit(plugins);
+  return { found, changed };
+}
+
 /**
  * How long a failed automatic compaction suppresses its own retry.
  *
@@ -401,6 +458,51 @@ export function apply(ctx, config) {
   };
 
   /**
+   * Read the configuration that is currently written in the active profile.
+   *
+   * The `config` argument is the value captured when this fiber applied. It is
+   * normally correct, but a settings save can reconcile the Loader while an
+   * old request is still finishing. Reading the profile row first makes the
+   * configuration file the source of truth for every subsequent operation and
+   * lets the save route verify what the runtime can read back.
+   * @returns the effective, schema-normalized profile configuration.
+   */
+  const runtimeConfig = () => {
+    const editor = ctx.get("configEditor");
+    const entry = ownEntry();
+    if (editor !== undefined && entry !== undefined) {
+      try {
+        const row = editor
+          .configuration()
+          .find((candidate) => candidate.entry === entry);
+        if (row !== undefined) {
+          const inherited =
+            row.inherited !== null && typeof row.inherited === "object"
+              ? row.inherited
+              : {};
+          const override =
+            row.override !== null && typeof row.override === "object"
+              ? row.override
+              : {};
+          return Config({ ...inherited, ...override });
+        }
+      } catch {
+        /* fall back to the Loader value when the row is being reconciled */
+      }
+    }
+    return config ?? {};
+  };
+
+  const ROUTE_CONFIG_KEYS = [
+    "compactProvider",
+    "compactModel",
+    "optimizerProvider",
+    "optimizerModel",
+    "askProvider",
+    "askModel",
+  ];
+
+  /**
    * Compact this session if its real context total has reached the threshold.
    *
    * The trigger lives here rather than in the platform's own engine because a
@@ -432,7 +534,8 @@ export function apply(ctx, config) {
    * @returns whether a compaction ran.
    */
   const autoCompactStep = async (agent) => {
-    if (config?.autoCompact !== true) return false;
+    const current = runtimeConfig();
+    if (current?.autoCompact !== true) return false;
     const session = agent?.session;
     if (session === undefined || session === null) return false;
     // A child agent's session carries `origin: "subagent"`; its surface belongs
@@ -440,14 +543,14 @@ export function apply(ctx, config) {
     if (session.header?.origin === "subagent") return false;
     const measured = measureContext(ctx, session);
     if (measured === null || measured.totalTokens === 0) return false;
-    // The window that matters is the one the session's own requests are sent
-    // against, not the summarizer's: overflow happens on that route, and a
-    // summarizer with a smaller window would make this fire far too early.
-    // The configured target is only a fallback for a session that has not been
-    // routed yet.
+    // The session route is authoritative for pressure. The compaction route can
+    // have a larger or smaller window, but it is only the destination for the
+    // summary request and must not decide when the live conversation is full.
     const requested = session.requestHeader?.()?.config;
-    const provider = requested?.provider || config?.compactProvider;
-    const model = requested?.model || config?.compactModel;
+    const provider =
+      typeof requested?.provider === "string" ? requested.provider.trim() : "";
+    const model =
+      typeof requested?.model === "string" ? requested.model.trim() : "";
     const llm = ctx.get("llm");
     if (llm === undefined || !provider || !model) return false;
     let contextWindow = null;
@@ -458,7 +561,7 @@ export function apply(ctx, config) {
       return false;
     }
     if (!Number.isInteger(contextWindow) || contextWindow <= 0) return false;
-    const threshold = config?.autoCompactThreshold ?? 0.75;
+    const threshold = current?.autoCompactThreshold ?? 0.75;
     if (measured.totalTokens / contextWindow < threshold) return false;
     // Recorded before the attempt, not after, so two steps dispatching at once
     // cannot both pay for the same summary. The entry is kept for the whole
@@ -709,10 +812,10 @@ export function apply(ctx, config) {
    * both side by side for the same reason; this plugin has to pick one, and
    * the one that predicts a context-overflow failure is the real total.
    *
-   * The model whose window divides it is the session's own last routed route,
-   * because that is the window a request would overflow; the configured
-   * compaction target is only a fallback before the first request. With
-   * neither, the ratio is reported as unknown rather than guessed.
+   * The session's own routed model supplies the denominator. The configured
+   * compaction route is only used for the summary request and must not change
+   * how full the live conversation is against the model that will receive it.
+   * With no session route, the ratio is reported as unknown rather than guessed.
    * @param sessionId - the session the dock buttons were rendered for.
    * @returns the measured pressure, or a reason it cannot be measured.
    */
@@ -734,8 +837,14 @@ export function apply(ctx, config) {
     }
     if (measured === null) return { available: false, reason: "no-meter" };
     const requested = session.requestHeader?.();
-    const provider = requested?.config?.provider || config?.compactProvider;
-    const model = requested?.config?.model || config?.compactModel;
+    const provider =
+      typeof requested?.config?.provider === "string"
+        ? requested.config.provider.trim()
+        : "";
+    const model =
+      typeof requested?.config?.model === "string"
+        ? requested.config.model.trim()
+        : "";
     let contextWindow = null;
     const llm = ctx.get("llm");
     if (llm !== undefined && provider && model) {
@@ -780,6 +889,7 @@ export function apply(ctx, config) {
   const readConfig = () => {
     const editor = ctx.get("configEditor");
     const entry = ownEntry();
+    const current = runtimeConfig();
     let override = config ?? {};
     if (editor !== undefined && entry !== undefined) {
       try {
@@ -802,49 +912,49 @@ export function apply(ctx, config) {
         models: rules.models,
         defaultPrice: rules.defaultPrice,
         peakProfiles: rules.peakProfiles,
-        holidays: migrateCalendars(config ?? {}, holidays.sets()),
+        holidays: migrateCalendars(current, holidays.sets()),
         // Context handling is read straight from the resolved config: it has
         // no billing representation to normalize, so the raw value is the
         // value the modal should show and round-trip.
-        compactPrompt: config?.compactPrompt ?? "",
-        compactProvider: config?.compactProvider ?? "",
-        compactModel: config?.compactModel ?? "",
-        autoCompact: config?.autoCompact ?? false,
-        autoCompactThreshold: config?.autoCompactThreshold ?? 0.75,
-        splitCompaction: config?.splitCompaction === true,
+        compactPrompt: current?.compactPrompt ?? "",
+        compactProvider: current?.compactProvider ?? "",
+        compactModel: current?.compactModel ?? "",
+        autoCompact: current?.autoCompact ?? false,
+        autoCompactThreshold: current?.autoCompactThreshold ?? 0.75,
+        splitCompaction: current?.splitCompaction === true,
         // Same story as the compact* block: read raw so the modal shows what
         // the optimizer will actually read next time.
-        optimizerPrompt: config?.optimizerPrompt ?? "",
-        optimizerProvider: config?.optimizerProvider ?? "",
-        optimizerModel: config?.optimizerModel ?? "",
-        optimizerUseContext: config?.optimizerUseContext === true,
+        optimizerPrompt: current?.optimizerPrompt ?? "",
+        optimizerProvider: current?.optimizerProvider ?? "",
+        optimizerModel: current?.optimizerModel ?? "",
+        optimizerUseContext: current?.optimizerUseContext === true,
         // Same story again: these are read raw so the modal shows what the
         // answerer will actually use on the next question.
-        askAutoAnswer: config?.askAutoAnswer === true,
-        askPrompt: config?.askPrompt ?? "",
-        askProvider: config?.askProvider ?? "",
-        askModel: config?.askModel ?? "",
-        askTimeout: config?.askTimeout ?? 120,
+        askAutoAnswer: current?.askAutoAnswer === true,
+        askPrompt: current?.askPrompt ?? "",
+        askProvider: current?.askProvider ?? "",
+        askModel: current?.askModel ?? "",
+        askTimeout: current?.askTimeout ?? 120,
         // The budget block is compared against the panorama's own sums in the
         // Client, so it travels with the config it was written with.
         budget: {
-          dailyTokens: config?.budget?.dailyTokens ?? 0,
-          weeklyTokens: config?.budget?.weeklyTokens ?? 0,
-          dailyCost: config?.budget?.dailyCost ?? 0,
-          weeklyCost: config?.budget?.weeklyCost ?? 0,
+          dailyTokens: current?.budget?.dailyTokens ?? 0,
+          weeklyTokens: current?.budget?.weeklyTokens ?? 0,
+          dailyCost: current?.budget?.dailyCost ?? 0,
+          weeklyCost: current?.budget?.weeklyCost ?? 0,
         },
         // P3 automation: read raw so the General tab round-trips what was
         // actually saved instead of silently resetting to the defaults.
         budgetAction: {
-          enabled: config?.budgetAction?.enabled === true,
-          webhookUrl:
-            typeof config?.budgetAction?.webhookUrl === "string"
-              ? config.budgetAction.webhookUrl
-              : "",
-          cooldownMs: config?.budgetAction?.cooldownMs ?? 3_600_000,
-        },
-        pollIntervalMs: config?.pollIntervalMs ?? 0,
-        reportPeriod: config?.reportPeriod ?? "week",
+          enabled: current?.budgetAction?.enabled === true,
+           webhookUrl:
+             typeof current?.budgetAction?.webhookUrl === "string"
+               ? current.budgetAction.webhookUrl
+               : "",
+          cooldownMs: current?.budgetAction?.cooldownMs ?? 3_600_000,
+         },
+        pollIntervalMs: current?.pollIntervalMs ?? 0,
+        reportPeriod: current?.reportPeriod ?? "week",
       },
       override,
       editable: editor !== undefined && entry !== undefined,
@@ -858,6 +968,112 @@ export function apply(ctx, config) {
       peakModes: PEAK_MODES,
       observed: observedModels(),
     };
+  };
+
+  /**
+   * Mirror the plugin's compaction route into every Agent preset's official
+   * compaction backend.
+   *
+   * The shipped presets mount `@deepseek-ai/dsh-compaction-basic` in private
+   * Loader trees that the profile editor cannot address directly. Each preset
+   * is, however, an ordinary `@deepseek-ai/dsh-agent-preset` profile row, so
+   * editing that row's `config.plugins` through the profile editor persists
+   * the change in the same patch file as the plugin's own settings. Only the
+   * route is mirrored; the official engine keeps its own pressure policy.
+   * @param editor - the live profile config editor.
+   * @param resolved - the plugin config that was just validated and saved.
+   * @returns the count of mirrored official rows and edited presets.
+   */
+  const syncOfficialCompactionRoute = async (editor, resolved) => {
+    const provider =
+      typeof resolved?.compactProvider === "string"
+        ? resolved.compactProvider.trim()
+        : "";
+    const model =
+      typeof resolved?.compactModel === "string"
+        ? resolved.compactModel.trim()
+        : "";
+
+    const presetRows = () =>
+      editor
+        .entries()
+        .filter((candidate) => candidate.options?.name === AGENT_PRESET_PLUGIN);
+
+    const targets = [];
+    for (const preset of presetRows()) {
+      const current = preset.options?.config;
+      if (
+        current === null ||
+        typeof current !== "object" ||
+        !Array.isArray(current.plugins)
+      )
+        continue;
+      const probe = structuredClone(current);
+      const plan = mirrorOfficialCompactionRoute(probe.plugins, provider, model);
+      if (plan.found === 0) continue;
+      targets.push({ id: current.id, changed: plan.changed });
+    }
+    if (targets.length === 0) {
+      return { synced: false, reason: "no-official-engine", rows: 0, edited: 0 };
+    }
+
+    let edited = 0;
+    for (const target of targets) {
+      if (!target.changed) continue;
+      const preset = presetRows().find(
+        (candidate) => candidate.options?.config?.id === target.id,
+      );
+      if (preset === undefined) {
+        throw new Error(
+          t("error.officialCompactSyncVerify", { preset: String(target.id ?? "") }),
+        );
+      }
+      await editor.edit(preset, (current) => {
+        const next = structuredClone(current ?? {});
+        const result = mirrorOfficialCompactionRoute(
+          next.plugins,
+          provider,
+          model,
+        );
+        if (result.found === 0) {
+          throw new Error(
+            t("error.officialCompactSyncVerify", { preset: String(target.id ?? "") }),
+          );
+        }
+        return next;
+      });
+      edited += 1;
+    }
+
+    let rows = 0;
+    for (const preset of presetRows()) {
+      const current = preset.options?.config;
+      if (
+        current === null ||
+        typeof current !== "object" ||
+        !Array.isArray(current.plugins)
+      )
+        continue;
+      const probe = structuredClone(current);
+      const result = mirrorOfficialCompactionRoute(probe.plugins, provider, model);
+      if (result.found === 0) continue;
+      if (result.changed) {
+        throw new Error(
+          t("error.officialCompactSyncVerify", {
+            preset: String(current.id ?? preset.options.id),
+          }),
+        );
+      }
+      rows += result.found;
+    }
+    if (rows === 0) {
+      throw new Error(
+        t("error.officialCompactSyncVerify", {
+          preset: targets.map((target) => String(target.id ?? "")).join(", "),
+        }),
+      );
+    }
+    return { synced: true, provider, model, rows, edited };
   };
 
   /**
@@ -887,12 +1103,29 @@ export function apply(ctx, config) {
     } catch (error) {
       throw new Error(error instanceof Error ? error.message : String(error));
     }
+    const officialProvider =
+      typeof resolved.compactProvider === "string"
+        ? resolved.compactProvider.trim()
+        : "";
+    const officialModel =
+      typeof resolved.compactModel === "string"
+        ? resolved.compactModel.trim()
+        : "";
+    if ((officialProvider === "") !== (officialModel === ""))
+      throw new Error(t("error.officialCompactRoutePair"));
     // The value being replaced goes into the backup ring before anything is
     // written: a save is the moment a good config becomes a bad one, and this
     // is the only point where the old value is still around.
     await pushBackup(readConfig().override);
     await editor.edit(entry, () => resolved);
-    return { resolved };
+    const confirmed = runtimeConfig();
+    const mismatch = ROUTE_CONFIG_KEYS.find(
+      (key) => confirmed?.[key] !== resolved?.[key],
+    );
+    if (mismatch !== undefined)
+      throw new Error(t("error.configSaveVerify", { field: mismatch }));
+    const official = await syncOfficialCompactionRoute(editor, confirmed);
+    return { resolved: confirmed, official };
   };
 
   /**
@@ -904,12 +1137,15 @@ export function apply(ctx, config) {
    * @returns the prompt, the optional provider/model override, and whether a
    *   history larger than the summarizer's window is segmented.
    */
-  const compactOptions = () => ({
-    prompt: config?.compactPrompt ?? "",
-    provider: config?.compactProvider ?? "",
-    model: config?.compactModel ?? "",
-    split: config?.splitCompaction === true,
-  });
+  const compactOptions = () => {
+    const current = runtimeConfig();
+    return {
+      prompt: current?.compactPrompt ?? "",
+      provider: current?.compactProvider ?? "",
+      model: current?.compactModel ?? "",
+      split: current?.splitCompaction === true,
+    };
+  };
 
   /**
    * The prompt-optimizer knobs the composer button reads.
@@ -919,18 +1155,21 @@ export function apply(ctx, config) {
    * captured when this instance booted.
    * @returns the instruction and the optional provider/model override.
    */
-  const optimizerOptions = () => ({
-    prompt: config?.optimizerPrompt ?? "",
-    provider: config?.optimizerProvider ?? "",
-    model: config?.optimizerModel ?? "",
-    useContext: config?.optimizerUseContext === true,
-    // Seconds the model may take, or -1 for no limit. Read per call for the
-    // same reason as the rest of this block: the modal's last save must be the
-    // value the next click runs on.
-    timeout: Number.isInteger(config?.optimizerTimeout)
-      ? config.optimizerTimeout
-      : 120,
-  });
+  const optimizerOptions = () => {
+    const current = runtimeConfig();
+    return {
+      prompt: current?.optimizerPrompt ?? "",
+      provider: current?.optimizerProvider ?? "",
+      model: current?.optimizerModel ?? "",
+      useContext: current?.optimizerUseContext === true,
+      // Seconds the model may take, or -1 for no limit. Read per call for the
+      // same reason as the rest of this block: the modal's last save must be
+      // the value the next click runs on.
+      timeout: Number.isInteger(current?.optimizerTimeout)
+        ? current.optimizerTimeout
+        : 120,
+    };
+  };
 
   /**
    * The answering knobs the question answerer reads.
@@ -941,13 +1180,18 @@ export function apply(ctx, config) {
    * @returns whether answering is on, the instruction, the route override and
    *   the wait budget in seconds (-1 for no limit).
    */
-  const askOptions = () => ({
-    enabled: config?.askAutoAnswer === true,
-    prompt: config?.askPrompt ?? "",
-    provider: config?.askProvider ?? "",
-    model: config?.askModel ?? "",
-    timeout: Number.isInteger(config?.askTimeout) ? config.askTimeout : 120,
-  });
+  const askOptions = () => {
+    const current = runtimeConfig();
+    return {
+      enabled: current?.askAutoAnswer === true,
+      prompt: current?.askPrompt ?? "",
+      provider: current?.askProvider ?? "",
+      model: current?.askModel ?? "",
+      timeout: Number.isInteger(current?.askTimeout)
+        ? current.askTimeout
+        : 120,
+    };
+  };
 
   /**
    * The slash command each dock button replays.
@@ -1660,7 +1904,7 @@ export function apply(ctx, config) {
                 });
                 return;
               }
-              const { resolved } = await saveConfig(body.value);
+              const { resolved, official } = await saveConfig(body.value);
               writeJson(res, 200, {
                 ok: true,
                 value: {
@@ -1669,6 +1913,7 @@ export function apply(ctx, config) {
                   value: resolved,
                   override: resolved,
                   editable: true,
+                  officialCompaction: official,
                 },
               });
               return;

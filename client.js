@@ -261,6 +261,7 @@ window.__ModuleLoader__.load({
       "settings.readError": "文件读取失败",
       "settings.loading": "正在读取配置…",
       "settings.saved": "已保存，正在重新计价。",
+      "settings.saveVerifyFailed": "保存后重新读取配置失败，运行配置未确认更新：{field}",
       "settings.inherited": "留空表示沿用默认值。",
       "settings.tab.models": "模型与价格",
       "settings.tab.peaks": "峰谷方案",
@@ -406,7 +407,7 @@ window.__ModuleLoader__.load({
       "settings.fieldDesc.autoCompact":
         "开启后由本插件在每一步开始前按真实占用判定，达到阈值就自动压缩，无需手动点按钮。",
       "settings.autoCompactThresholdHint":
-        "按「系统提示词 + 工具定义 + 对话消息」的真实总占用，占所选模型输入上下文上限的比例。",
+        "按「系统提示词 + 工具定义 + 对话消息」的真实总占用，占当前会话模型输入上下文上限的比例。",
       "settings.fieldDesc.splitCompaction":
         "关闭：历史超出压缩模型上限时丢弃最早的部分，只压缩最近能装下的记录。开启：按上限切成多段并行压缩，再由一个子代理整合成一份摘要，不丢历史。",
       "settings.splitCompactionHint":
@@ -424,15 +425,19 @@ window.__ModuleLoader__.load({
       "settings.context.noWindow": "所选模型未提供上下文上限，无法计算比例。",
       "settings.fieldDesc.compactPrompt":
         "「压缩上下文」命令与绿色按钮把这段指令连同全部历史交给压缩模型，由它写出替换用的摘要。",
-      "settings.fieldDesc.compactProvider": "留空则沿用当前会话的 provider。",
-      "settings.fieldDesc.compactModel": "留空则沿用当前会话的模型。",
+      "settings.fieldDesc.compactProvider":
+        "已保存的配置优先；只有留空时才沿用当前会话的 provider。",
+      "settings.fieldDesc.compactModel":
+        "已保存的配置优先；只有留空时才沿用当前会话的模型。",
       "settings.field.optimizerPrompt": "提示词优化指令",
       "settings.field.optimizerProvider": "优化模型 Provider",
       "settings.field.optimizerModel": "优化模型",
       "settings.fieldDesc.optimizerPrompt":
         "输入框工具栏的「优化提示词」按钮把这段指令连同草稿一起交给优化模型，由它写出替换用的提示词。",
-      "settings.fieldDesc.optimizerProvider": "留空则沿用当前会话的 provider。",
-      "settings.fieldDesc.optimizerModel": "留空则沿用当前会话的模型。",
+      "settings.fieldDesc.optimizerProvider":
+        "已保存的配置优先；只有留空时才沿用当前会话的 provider。",
+      "settings.fieldDesc.optimizerModel":
+        "已保存的配置优先；只有留空时才沿用当前会话的模型。",
       "settings.field.optimizerUseContext": "根据上下文优化提示词",
       "settings.fieldDesc.optimizerUseContext":
         "开启后，请求会附带当前会话上下文的摘录，改写会贴合正在进行的任务；摘录随每次点击发送，额外消耗 token。",
@@ -445,8 +450,10 @@ window.__ModuleLoader__.load({
         "开启后，模型用 ask_user_question 提问时由代答模型先作答，省去你逐条点选；等待上限同时覆盖代答与提问调用，超时后问题仍可回答。关闭时代答完全不介入，提问照旧弹给你。",
       "settings.fieldDesc.askPrompt":
         "代答模型读到的指令，随后附上本轮的全部问题与选项。指令里写清什么该答、什么必须留给你。",
-      "settings.fieldDesc.askProvider": "留空则沿用当前会话的 provider。",
-      "settings.fieldDesc.askModel": "留空则沿用当前会话的模型。",
+      "settings.fieldDesc.askProvider":
+        "已保存的配置优先；只有留空时才沿用当前会话的 provider。",
+      "settings.fieldDesc.askModel":
+        "已保存的配置优先；只有留空时才沿用当前会话的模型。",
       "settings.fieldDesc.askTimeout":
         "开启自动代答时，这个秒数同时约束代答模型和 ask_user_question 的等待：到点还没人作答，调用返回「仍待回答」，问题不会消失，你随时可以再答；填 -1 表示不限时一直等。",
       "settings.askTimeoutHint":
@@ -733,6 +740,8 @@ window.__ModuleLoader__.load({
       "settings.readError": "read error",
       "settings.loading": "Reading config…",
       "settings.saved": "Saved; re-pricing now.",
+      "settings.saveVerifyFailed":
+        "The save could not be confirmed after reading the profile config: {field}",
       "settings.inherited": "Leave a field empty to inherit its default.",
       "settings.tab.models": "Models & prices",
       "settings.tab.peaks": "Peak schedules",
@@ -882,7 +891,7 @@ window.__ModuleLoader__.load({
       "settings.fieldDesc.autoCompact":
         "When on, this plugin checks real usage before every step and compacts automatically at the threshold; no button press needed.",
       "settings.autoCompactThresholdHint":
-        "Share of the selected model's input window taken by the real total of system prompt, tool definitions, and conversation messages.",
+        "Share of the current session model's input window taken by the real total of system prompt, tool definitions, and conversation messages.",
       "settings.fieldDesc.splitCompaction":
         "Off: history larger than the summarizer's window loses its oldest records and only the newest that fit are summarized. On: the history is cut into segments that are summarized in parallel and merged into one summary, keeping all of it.",
       "settings.splitCompactionHint":
@@ -899,20 +908,22 @@ window.__ModuleLoader__.load({
       "settings.context.unavailable":
         "The current session's context usage could not be read.",
       "settings.context.noWindow":
-        "The selected model reports no context window, so no share can be computed.",
+        "The current session model reports no context window, so no share can be computed.",
       "settings.fieldDesc.compactPrompt":
         "The compact-context command and the green button send this instruction, last, after the whole history; the model writes the replacement summary.",
       "settings.fieldDesc.compactProvider":
-        "Empty keeps the session's provider.",
-      "settings.fieldDesc.compactModel": "Empty keeps the session's model.",
+        "The saved profile value wins; only an empty field inherits the session's provider.",
+      "settings.fieldDesc.compactModel":
+        "The saved profile value wins; only an empty field inherits the session's model.",
       "settings.field.optimizerPrompt": "Prompt optimization instruction",
       "settings.field.optimizerProvider": "Optimizer model provider",
       "settings.field.optimizerModel": "Optimizer model",
       "settings.fieldDesc.optimizerPrompt":
         "The optimize button in the input box toolbar sends this instruction, then the draft; the model writes the replacement prompt.",
       "settings.fieldDesc.optimizerProvider":
-        "Empty keeps the session's provider.",
-      "settings.fieldDesc.optimizerModel": "Empty keeps the session's model.",
+        "The saved profile value wins; only an empty field inherits the session's provider.",
+      "settings.fieldDesc.optimizerModel":
+        "The saved profile value wins; only an empty field inherits the session's model.",
       "settings.field.optimizerUseContext": "Optimize with context",
       "settings.fieldDesc.optimizerUseContext":
         "When on, the request carries an excerpt of the current session's context so the rewrite fits the ongoing task; the excerpt is sent on every click and costs extra tokens.",
@@ -926,8 +937,9 @@ window.__ModuleLoader__.load({
       "settings.fieldDesc.askPrompt":
         "The instruction the answering model reads, followed by this batch's questions and options. Say in it what may be answered and what must always stay with you.",
       "settings.fieldDesc.askProvider":
-        "Empty inherits the session's provider.",
-      "settings.fieldDesc.askModel": "Empty inherits the session's model.",
+        "The saved profile value wins; only an empty field inherits the session's provider.",
+      "settings.fieldDesc.askModel":
+        "The saved profile value wins; only an empty field inherits the session's model.",
       "settings.fieldDesc.askTimeout":
         "With auto answers on, this limit also bounds the ask_user_question foreground wait: if nobody answers in time the call returns a pending result and the batch stays answerable, so you can still reply later. -1 waits with no limit.",
       "settings.askTimeoutHint":
@@ -4236,7 +4248,25 @@ window.__ModuleLoader__.load({
         setNote(null);
         try {
           const result = await api.saveConfig(draft);
-          applySavedConfig(result);
+          const saved = result?.value ?? result?.override;
+          const confirmed = await api.config();
+          const confirmedValue = confirmed?.value ?? confirmed?.override;
+          const routeKeys = [
+            "compactProvider",
+            "compactModel",
+            "optimizerProvider",
+            "optimizerModel",
+            "askProvider",
+            "askModel",
+          ];
+          const mismatch = routeKeys.find(
+            (key) => confirmedValue?.[key] !== saved?.[key],
+          );
+          if (mismatch !== undefined)
+            throw new Error(
+              t("settings.saveVerifyFailed").replace("{field}", mismatch),
+            );
+          applySavedConfig(confirmed);
           setNote({ tone: "ok", text: t("settings.saved") });
           onSaved();
         } catch (error) {
